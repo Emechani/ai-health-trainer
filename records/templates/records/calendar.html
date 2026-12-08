@@ -656,6 +656,8 @@
         }
     </style>
     {% include 'includes/stitch_assets.html' %}
+    <link rel="stylesheet" href="{% static 'records/coach_drawer.css' %}">
+    <script src="{% static 'records/coach_drawer.js' %}" defer></script>
 </head>
 
 <body class="stitch-app page-calendar">
@@ -666,7 +668,8 @@
         {% include 'includes/sidebar.html' %}
 
         <!-- 2. 중앙 달력 영역 -->
-        <main class="main-content"><a class="mobile-only mobile-action mobile-coach-link" href="{% url 'exercise_calendar' %}?chat=1">AI 트레이너에게 질문하기 →</a><header class="header-wrapper"><div class="header"><span class="stitch-eyebrow">INDEX 02 / CALENDAR &amp; COACHING</span><h1>달력 · AI 트레이너</h1><p>나의 일정과 건강 기록을 함께 확인하세요.</p></div></header>
+        <main class="main-content">
+            <div class="coach-launch-bar"><button type="button" class="button button-primary" data-coach-open aria-controls="ai-trainer" aria-expanded="false" aria-haspopup="dialog">AI 트레이너와 대화하기 →</button></div><header class="header-wrapper"><div class="header"><span class="stitch-eyebrow">INDEX 02 / CALENDAR &amp; COACHING</span><h1>달력</h1><p>나의 일정과 건강 기록을 함께 확인하세요.</p></div></header>
             <div class="cal-inner-box">
 
                 <div class="cal-header">
@@ -681,7 +684,7 @@
                     </a>
                 </div>
                 {% if calendar_error %}<p role="status">{{ calendar_error }}</p>{% endif %}
-                <a class="trainer-shortcut" href="#ai-trainer">AI 트레이너 대화로 이동 ↓</a>
+
 
                 <table class="calendar-table">
                     <thead>
@@ -768,12 +771,9 @@
         </main>
 
         <!-- 3. 오른쪽 AI 트레이너 -->
-        <aside class="chat-section" id="ai-trainer">
-            <a class="mobile-only mobile-chat-back" href="{% url 'exercise_calendar' %}">← 달력으로</a>
-
-            <span class="stitch-eyebrow">COACHING / 오늘의 대화</span><h3>AI 트레이너</h3>
-
-
+        <dialog class="chat-section coach-drawer" id="ai-trainer" aria-labelledby="coach-title">
+            <header class="coach-heading"><div><span class="stitch-eyebrow">AI COACHING</span><h3 id="coach-title">AI 트레이너</h3></div><button type="button" class="button coach-close" data-coach-close autofocus aria-label="AI 대화 닫기">닫기 ✕</button></header>
+            <details class="coach-options"><summary>대화 설정 · 이전 대화 보기</summary>
             <div class="plan-revision-controls">
                 <label for="chat-request-mode">대화 방식</label>
                 <select id="chat-request-mode"><option value="chat">일반 상담</option><option value="revise">이번 주 계획 수정</option></select>
@@ -787,6 +787,7 @@
                 </select>
                 <button type="button" id="chat-today-button" onclick="loadChatHistory(chatToday)">오늘 대화</button>
             </div>
+            </details>
             <p id="chat-status" class="chat-status" role="status">오늘 대화 · 한국 시간 기준</p>
 
             <div class="chat-box" id="chat-box">
@@ -835,7 +836,7 @@
                 </button>
             </div>
 
-        </aside>
+        </dialog>
 
     </div>
 

@@ -36,7 +36,6 @@
     }
     function layout() {
         while (undo.length) undo.pop()();
-        body.classList.toggle('mobile-chat-open', new URL(location.href).searchParams.get('chat') === '1');
         if (!media.matches) return;
         if (body.classList.contains('page-home')) {
             const main = one('.main-content');
