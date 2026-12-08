@@ -61,15 +61,16 @@ sudo journalctl -u ai-health-trainer --since "10 minutes ago" --no-pager | grep 
 
 `category=rate_limit`은 요청 한도·할당량, `authentication`은 인증·권한, `model`은 모델 미발견, `request`는 요청 형식, `timeout`은 시간 초과, `overload`는 일시적 서비스 장애입니다. 실제 외부 요청은 `http_status`와 `exception`을 함께 확인합니다. `attempt=0`은 설정 확인·대기 제한 또는 호출 준비 단계로 외부 응답이 없을 수 있습니다.
 
-실패한 질문은 입력란에 복구되고 다시 시도 버튼이 표시됩니다. 서버가 대기 시간을 지정한 경우 해당 시간 동안 재전송을 막습니다. SDK는 유지합니다.
+실패한 질문은 입력란에 복구되고 다시 시도 버튼이 표시됩니다. 서버가 대기 시간을 지정한 경우 해당 시간 동안 재전송을 막습니다. `google-genai==2.34.0` SDK를 사용합니다.
 
 ### 예비 모델과 대기 시간
 
-- 주 모델은 기존 기능별 설정을 유지합니다. 과부하(503)·시간 초과(504)에는 같은 모델 반복보다 예비 모델 전환을 우선합니다.
-- `GEMINI_FALLBACK_MODELS` 미설정 시 예비 모델은 `gemini-3.5-flash-lite`입니다. 쉼표로 다른 목록을 지정할 수 있으며, 명시적인 빈 값은 전환 비활성화입니다. 중복을 제거한 전체 후보는 최대 3개입니다.
-- 과부하·시간 초과 쿨다운 모델은 건너뜁니다. 429·인증·권한·모델 미발견·요청 형식 오류는 다른 모델로 우회하지 않고 원인을 안내합니다.
-- `AI_TIMEOUT_SECONDS` 기본 18초, 최대 20초입니다. 기존 `.env`에 25나 45가 있어도 20초로 제한합니다.
-- `AI_TOTAL_TIMEOUT_SECONDS` 기본 40초, 최대 60초입니다. 다음 호출의 timeout은 남은 전체 예산 이하이며, SDK 호출·네트워크 정리 시간 때문에 실제 벽시계 시간에 소폭 차이가 있을 수 있습니다. 여러 `generate`를 호출하는 복합 작업은 호출마다 예산이 별도로 적용됩니다.
+- 주 모델은 기존 기능별 설정을 유지합니다. 429·404·503·504에는 같은 모델 반복보다 예비 모델 전환을 우선합니다. 인증·권한·요청 형식 오류는 즉시 안내합니다.
+- 기본 상담 순서: `gemini-3.6-flash` → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-3-flash-preview` → `gemini-2.5-flash-lite`. API ID는 사용자가 확인한 목록을 기준으로 합니다. 계정의 실제 사용 권한은 별도 확인이 필요합니다.
+- `GEMINI_FALLBACK_MODELS`로 예비 목록을 지정합니다. 명시적인 빈 값은 전환 비활성화입니다. 중복·`models/` 접두어를 제거하며 전체 후보는 최대 5개입니다. 주간 계획 등 기능별 주 모델 설정이 다르면 그 모델부터 시작합니다.
+- 모델별 쿨다운은 429 기본 60초, 예외에 일일 한도 표시가 있으면 1,800초, 404는 3,600초, 과부하·시간 초과는 15초입니다. 일일 한도 구분은 응답 문구 기반이므로 정보가 부족하면 기본 60초입니다. 30분 후 한도가 복구됨을 보장하는 것은 아닙니다. 대기 중인 모델은 다음 요청에서 건너뜁니다.
+- `AI_TIMEOUT_SECONDS` 기본 15초, 최대 20초입니다. 기존 `.env`에 25나 45가 있어도 20초로 제한합니다.
+- `AI_TOTAL_TIMEOUT_SECONDS` 기본 45초, 최대 55초입니다. `AI_TOTAL_BUDGET_SECONDS`도 별칭으로 지원하며 두 값이 있으면 전자를 우선합니다. 다음 호출의 timeout은 남은 전체 예산 이하이며, SDK 호출·네트워크 정리 시간 때문에 실제 벽시계 시간에 소폭 차이가 있을 수 있습니다. 여러 `generate`를 호출하는 복합 작업은 호출마다 예산이 별도로 적용됩니다. 시간이 소진되면 다섯 번째 모델까지 도달하지 않을 수 있습니다.
 - 마지막 모델에서만 `AI_TRANSIENT_RETRIES`에 따른 최대 1회 재시도를 허용하며 전체 시간 예산을 공유합니다. 예비 호출에도 사용량·비용이 발생할 수 있습니다.
 - 캐시는 사용자·기능·실제 모델·입력별로 분리하고 기존 잠금·보안 로그를 유지합니다.
 - 상담 문맥은 기존처럼 최근 7일 실제 기록, 오늘의 최근 10개 메시지(메시지당 최대 1,000자)로 제한합니다.
@@ -77,8 +78,32 @@ sudo journalctl -u ai-health-trainer --since "10 minutes ago" --no-pager | grep 
 기존 운영 `.env`에는 새 기본값이 자동으로 복사되지 않습니다. 아래는 선택적으로 추가할 설정이며 비밀값은 없습니다.
 
 ```dotenv
-GEMINI_FALLBACK_MODELS=gemini-3.5-flash-lite
-AI_TIMEOUT_SECONDS=18
-AI_TOTAL_TIMEOUT_SECONDS=40
+GEMINI_FALLBACK_MODELS=gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3-flash-preview,gemini-2.5-flash-lite
+AI_TIMEOUT_SECONDS=15
+AI_TOTAL_TIMEOUT_SECONDS=45
 AI_TRANSIENT_RETRIES=1
+```
+
+
+### Google GenAI SDK 배포
+
+텍스트 상담·이미지 분석·JSON 생성·주간 리포트 모두 `from google import genai`와 `Client.models.generate_content`로 전환했습니다. HTTP timeout은 밀리초로 변환하고 SDK 자체 재시도는 총 1회 시도(추가 재시도 없음)로 설정합니다. 기존 프리뷰 모델 호환을 위해 API 버전은 `v1beta`로 고정합니다. 요청 종료 시 HTTP 클라이언트를 닫습니다.
+
+```bash
+cd ~/ai-health-trainer
+git pull --ff-only
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip check
+.venv/bin/python manage.py check
+.venv/bin/python manage.py collectstatic --noinput
+sudo systemctl restart ai-health-trainer
+sudo systemctl is-active ai-health-trainer
+```
+
+구버전 SDK를 먼저 삭제할 필요는 없습니다. 새 의존성을 설치하고 확인한 후, 다른 코드에서 사용하지 않는다면 `.venv/bin/python -m pip uninstall google-generativeai`로 선택적으로 제거할 수 있습니다. 서버에 pip가 없다면 기존 설치 도구 또는 시스템 관리 절차로 pip를 먼저 복구합니다. SDK 교체만으로 과부하·할당량 제한이 해결되거나 응답 속도가 개선된다고 보장하지 않습니다.
+
+로컬 SDK 교체 점검에서 기존 ReportLab 5.1.1이 Pillow 13 이상을 요구하지만 프로젝트는 Pillow 12.3.0을 고정한 충돌이 확인되었습니다. 이 두 패키지는 이번 SDK 변경에서 업그레이드하지 않았습니다. 전체 requirements 설치가 이 충돌로 실패하면 SDK만 우선 설치하는 명령은 다음과 같습니다. 이 명령은 기존 PDF 의존성 충돌 자체를 해결하지는 않습니다.
+
+```bash
+.venv/bin/python -m pip install google-genai==2.34.0 httpx==0.28.1 -c constraints.txt
 ```

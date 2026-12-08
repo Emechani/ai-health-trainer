@@ -120,6 +120,6 @@ Google Cloud 웹 OAuth 클라이언트에 `https://실제도메인/google-fit/ca
 - 운영 데이터 백업·복구 리허설과 보관 위치 암호화
 - 개인 사진의 본인 접근·다른 사용자 차단, 정적 파일 제공
 - HSTS 기본 1시간을 도메인 정책에 맞게 검토. 하위 도메인 포함·preload는 자동 활성화하지 않았으며, 모든 하위 도메인의 HTTPS 준비와 등록 요건을 확인한 후 결정
-- 기존 Gemini SDK 지원 종료 경고는 별도 SDK 전환 작업으로 남아 있음
+- Gemini SDK는 google-genai로 전환됨. 배포 시 requirements.txt 설치와 pip check 필요
 
 공식 근거: [Django 배포 체크리스트](https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/), [Django Redis 캐시](https://docs.djangoproject.com/en/6.1/topics/cache/#redis), [Waitress](https://docs.pylonsproject.org/projects/waitress/en/stable/).

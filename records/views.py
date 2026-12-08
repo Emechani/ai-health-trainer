@@ -12,7 +12,7 @@ import math
 import logging
 import uuid
 from decimal import Decimal, ROUND_HALF_UP
-import google.generativeai as genai
+from google import genai
 from ai_engine.client import generate as generate_ai, model_for, AIError
 import calendar
 import json

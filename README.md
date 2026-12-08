@@ -232,7 +232,7 @@ sudo systemctl is-active ai-health-trainer
 - `constraints.txt`: 현재 동작 환경의 간접 의존성 버전 고정. 함께 배포해야 합니다.
 - `requirements-production.txt`: 기본 의존성 + Waitress + Redis 클라이언트 + WhiteNoise.
 
-현재 사용 중인 `google-generativeai` SDK의 지원 종료 경고는 추후 SDK 전환 작업으로 남아 있습니다.
+`google-genai==2.34.0` SDK를 사용합니다. 기존 5단계 모델 전환·시간 제한·쿨다운·보안 로그를 유지하며 SDK 내부 자동 재시도는 제한합니다.
 
 </details>
 

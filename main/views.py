@@ -14,7 +14,7 @@ from django.db.models import Sum
 from django.core.cache import cache
 import datetime
 import os.path
-import google.generativeai as genai
+from google import genai
 from ai_engine.client import generate as generate_ai, AIError
 
 # 구글 캘린더 API 연동 라이브러리

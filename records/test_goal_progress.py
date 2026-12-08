@@ -82,12 +82,12 @@ class GoalProgressSafetyTests(TestCase):
     def post(self,**kwargs):
         api_error=kwargs.pop('_api_error', None)
         response_data=kwargs.pop('_ai_response', example_week())
-        with patch.dict('os.environ',{'GEMINI_API_KEY':'mock-key'}), patch('records.views.genai.GenerativeModel') as model:
-            model.return_value.generate_content.return_value.text=json.dumps(response_data,ensure_ascii=False)
+        with patch.dict('os.environ',{'GEMINI_API_KEY':'mock-key'}), patch('records.views.genai.Client') as model:
+            model.return_value.models.generate_content.return_value.text=json.dumps(response_data,ensure_ascii=False)
             if api_error:
-                model.return_value.generate_content.side_effect=api_error
+                model.return_value.models.generate_content.side_effect=api_error
             response=self.client.post(reverse('goal_progress'),kwargs)
-            self.ai_calls=model.return_value.generate_content.call_count
+            self.ai_calls=model.return_value.models.generate_content.call_count
             self.ai_model=model.call_args.args[0] if model.called else None
             return response
 
@@ -112,7 +112,7 @@ class GoalProgressSafetyTests(TestCase):
         self.assertTrue(all(len(item['food_name'])==60 for item in result['meals']))
 
     def test_page_and_creation_use_ai_with_actual_goal(self):
-        with patch('records.views.genai.GenerativeModel') as model:
+        with patch('records.views.genai.Client') as model:
             self.assertContains(self.client.get(reverse('goal_progress')),'AI가 정해 주는 이번 주 목표')
             model.assert_not_called()
         response=self.post(user_id=self.other.pk,target_weight='1',exercise_days='7')

@@ -159,13 +159,13 @@ class WeeklyFeedbackErrorTests(TestCase):
         UserProfile.objects.create(user=user, start_weight=100, current_weight=90, target_weight=80)
         DailyRecord.objects.create(user=user, date=timezone.localdate())
         self.client.force_login(user)
-        with patch('main.views.os.path.exists', return_value=False), patch.dict('os.environ', {'GEMINI_API_KEY':'mock-key'}), patch('main.views.genai.configure'), patch('main.views.genai.GenerativeModel') as model:
+        with patch('main.views.os.path.exists', return_value=False), patch.dict('os.environ', {'GEMINI_API_KEY':'mock-key'}), patch('main.views.genai.Client') as model:
             model.side_effect = RuntimeError('mock-setup-failure')
             response = self.client.post(reverse('home'), {'get_ai_feedback':'1'})
             self.assertEqual(response.status_code,200)
             self.assertContains(response,'잠시 후 다시 시도')
             model.side_effect = None
-            model.return_value.generate_content.return_value.text = ''
+            model.return_value.models.generate_content.return_value.text = ''
             response = self.client.post(reverse('home'), {'get_ai_feedback':'1'})
             self.assertEqual(response.status_code,200)
             self.assertContains(response,'잠시 후 다시 시도')
@@ -311,8 +311,8 @@ class HomeStepCountTests(TestCase):
         creds.refresh.assert_called_once()
         self.assertEqual(response.context['google_fit_status'],'connected')
     def test_exercise_post_steps_reach_home_without_google(self):
-        with patch('records.views.genai.configure'),patch('records.views.genai.GenerativeModel') as model:
-            model.return_value.generate_content.return_value.text='150'
+        with patch('records.views.genai.Client') as model:
+            model.return_value.models.generate_content.return_value.text='150'
             response=self.client.post(reverse('today_record'),{'submit_exercise':'1','exercise_name':'걷기','start_time':'08:00','end_time':'08:30','steps':'10000'})
         self.assertEqual(response.status_code,302)
         self.assertEqual(Exercise.objects.get(daily_record=self.daily).steps,10000)

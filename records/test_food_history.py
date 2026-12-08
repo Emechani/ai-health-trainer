@@ -22,13 +22,10 @@ class NutritionAndMealArchiveSafetyTests(TestCase):
         self.plan={'summary':'보관용 식단','meals':[{'meal_type':code,'food_name':'보관 메뉴','portion':'밥과 반찬',
             'calories':600,'carbs':70,'protein':30,'fat':20,'reason':'일반 식사 예시'} for code in ['B','L','D']],
             'notes':['추정치이며 개인 처방이 아닙니다.']}
-        model_patch=patch('records.views.genai.GenerativeModel')
-        self.model=model_patch.start().return_value
+        model_patch=patch('records.views.genai.Client')
+        self.model=model_patch.start().return_value.models
         self.addCleanup(model_patch.stop)
         self.model.generate_content.return_value.text=json.dumps(self.plan)
-        configure=patch('records.views.genai.configure')
-        configure.start()
-        self.addCleanup(configure.stop)
         key=patch.dict('os.environ',{'GEMINI_API_KEY':'mock-only'})
         key.start()
         self.addCleanup(key.stop)

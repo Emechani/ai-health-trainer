@@ -3,7 +3,7 @@ import hashlib
 import json
 from datetime import date, timedelta
 
-import google.generativeai as genai
+from google import genai
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.db import transaction

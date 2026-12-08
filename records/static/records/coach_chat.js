@@ -42,7 +42,7 @@
                 reference.textContent = '오류 확인 번호: ' + data.request_id;
                 bubble.append(reference);
             }
-            const seconds = Math.min(300, Math.max(0, Number(data.retry_after) || 0));
+            const seconds = Math.min(3600, Math.max(0, Number(data.retry_after) || 0));
             retryUntil = Math.max(retryUntil, Date.now() + seconds * 1000);
             const retry = document.createElement('button');
             retry.type = 'button';

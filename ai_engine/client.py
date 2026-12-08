@@ -1,14 +1,17 @@
-"""기존 Gemini SDK를 사용하는 기능별 호출·오류·동시 요청 관리."""
+"""Google GenAI SDK를 사용하는 기능별 호출·오류·동시 요청 관리."""
 import hashlib
 import logging
 import os
 import random
+import re
 import time
 import uuid
 from types import SimpleNamespace
 
 from django.core.cache import cache
 from google.api_core import exceptions
+from google.genai import errors, types
+from httpx import TimeoutException
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +45,12 @@ MODEL_SETTINGS = {
     'weekly_goal': 'WEEKLY_GOAL_MODEL',
 }
 
+DEFAULT_FALLBACK_MODELS = (
+    'gemini-3.5-flash-lite,gemini-3.1-flash-lite,'
+    'gemini-3-flash-preview,gemini-2.5-flash-lite'
+)
+FALLBACK_CODES = {'overload', 'timeout', 'rate_limit', 'model'}
+
 
 def model_for(feature):
     default = 'gemini-3.5-flash-lite' if feature == 'weekly_goal' else (
@@ -52,8 +61,8 @@ def model_for(feature):
 def candidate_models(feature, explicit_model=None):
     primary = explicit_model or model_for(feature)
     # 빈 문자열은 폴백 비활성화, 미설정은 기본 예비 모델 사용입니다.
-    fallbacks = os.environ.get('GEMINI_FALLBACK_MODELS', 'gemini-3.5-flash-lite').split(',')
-    return list(dict.fromkeys(name.strip() for name in [primary, *fallbacks] if name.strip()))[:3]
+    fallbacks = os.environ.get('GEMINI_FALLBACK_MODELS', DEFAULT_FALLBACK_MODELS).split(',')
+    return list(dict.fromkeys(name.strip().removeprefix('models/') for name in [primary, *fallbacks] if name.strip()))[:5]
 
 
 def bounded_setting(name, default, low, high):
@@ -65,17 +74,21 @@ def bounded_setting(name, default, low, high):
 
 def provider_error(exc):
     # 외부 예외 원문이나 인증 정보 대신 고정 안내만 반환합니다.
-    if isinstance(exc, exceptions.TooManyRequests):
-        return AIError('AI 요청 한도 또는 할당량을 초과했습니다. 사용량을 확인하고 잠시 후 다시 시도해 주세요.', 'rate_limit', 60)
-    if isinstance(exc, (exceptions.Unauthorized, exceptions.Forbidden)):
+    status = exc.code if isinstance(exc, errors.APIError) else None
+    if status == 429 or isinstance(exc, exceptions.TooManyRequests):
+        # 일일 한도 표시는 내부 분류에만 사용하고 예외 원문은 로그·응답에 남기지 않습니다.
+        is_daily = bool(re.search(r'per[ _-]?day|daily|\brpd\b', str(exc), re.I))
+        return AIError('AI 요청 한도 또는 할당량을 초과했습니다. 사용량을 확인하고 잠시 후 다시 시도해 주세요.',
+                       'rate_limit', 1800 if is_daily else 60)
+    if status in (401, 403) or isinstance(exc, (exceptions.Unauthorized, exceptions.Forbidden)):
         return AIError('AI 인증 또는 사용 권한을 확인해 주세요.', 'authentication')
-    if isinstance(exc, exceptions.NotFound):
-        return AIError('설정된 AI 모델을 찾을 수 없습니다. 모델 설정을 확인해 주세요.', 'model')
-    if isinstance(exc, exceptions.BadRequest):
+    if status == 404 or isinstance(exc, exceptions.NotFound):
+        return AIError('설정된 AI 모델을 찾을 수 없습니다. 모델 설정을 확인해 주세요.', 'model', 3600)
+    if status == 400 or isinstance(exc, exceptions.BadRequest):
         return AIError('AI 요청 형식이나 모델 지원 기능을 확인해 주세요.', 'request')
-    if isinstance(exc, (exceptions.GatewayTimeout, TimeoutError)):
+    if status == 504 or isinstance(exc, (exceptions.GatewayTimeout, TimeoutError, TimeoutException)):
         return AIError('AI 응답 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.', 'timeout', 15)
-    if isinstance(exc, exceptions.ServiceUnavailable):
+    if status == 503 or isinstance(exc, exceptions.ServiceUnavailable):
         return AIError('현재 AI 모델에 요청이 몰렸거나 서비스가 불안정합니다. 잠시 후 다시 시도해 주세요.', 'overload', 15)
     return AIError('AI 연결 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.')
 
@@ -103,11 +116,14 @@ def generate(user, feature, contents, sdk, *, model_name=None, json_mode=False, 
     if not cache.add(lock_key, token, timeout=120):
         error = AIError('같은 AI 요청을 처리 중입니다. 잠시 기다려 주세요.', 'busy', 3)
         raise log_failure(error, feature, model_name, request_id, 0)
+    client = None
     try:
-        timeout = bounded_setting('AI_TIMEOUT_SECONDS', 18, 5, 20)
-        deadline = time.monotonic() + bounded_setting('AI_TOTAL_TIMEOUT_SECONDS', 40, 5, 60)
+        timeout = bounded_setting('AI_TIMEOUT_SECONDS', 15, 5, 20)
+        budget_default = bounded_setting('AI_TOTAL_BUDGET_SECONDS', 45, 5, 55)
+        deadline = time.monotonic() + bounded_setting('AI_TOTAL_TIMEOUT_SECONDS', budget_default, 5, 55)
         retries = bounded_setting('AI_TRANSIENT_RETRIES', 1, 0, 1)
-        sdk.configure(api_key=api_key)
+        client = sdk.Client(api_key=api_key, http_options=types.HttpOptions(
+            api_version='v1beta', retry_options=types.HttpRetryOptions(attempts=1)))
         last_error = None
         for index, model_name in enumerate(candidates):
             has_next = index < len(candidates)-1
@@ -118,22 +134,24 @@ def generate(user, feature, contents, sdk, *, model_name=None, json_mode=False, 
                 seconds = max(1, int(cooldown['until']-time.time()+1))
                 last_error = log_failure(AIError(cooldown['message'], cooldown['code'], seconds),
                                          feature, model_name, request_id, 0)
-                if last_error.code in ('overload', 'timeout'):
+                if last_error.code in FALLBACK_CODES:
                     continue
                 raise last_error
             # 예비 모델이 남으면 동일 모델 재시도보다 전환을 우선합니다.
             attempts = 1 if has_next else 1+retries
-            model = sdk.GenerativeModel(model_name)
             for attempt in range(attempts):
                 remaining = deadline-time.monotonic()
                 if remaining < 1:
                     raise last_error or log_failure(AIError('AI 전체 대기 시간이 초과되었습니다.', 'timeout', 15),
                                                    feature, model_name, request_id, 0)
                 try:
-                    options = {'request_options': {'timeout': min(timeout, remaining), 'retry': None}}
-                    if json_mode:
-                        options['generation_config'] = {'response_mime_type': 'application/json'}
-                    response = model.generate_content(contents, **options)
+                    # 신버전 SDK는 밀리초 단위이며 SDK 자체 재시도는 꺼서 전체 예산을 지킵니다.
+                    config = types.GenerateContentConfig(
+                        http_options=types.HttpOptions(timeout=max(1, int(min(timeout, remaining)*1000)),
+                                                       retry_options=types.HttpRetryOptions(attempts=1)),
+                        response_mime_type='application/json' if json_mode else None,
+                    )
+                    response = client.models.generate_content(model=model_name, contents=contents, config=config)
                     text = response.text
                     if not isinstance(text, str) or not text.strip():
                         raise AIError('AI 응답이 비어 있습니다. 잠시 후 다시 시도해 주세요.', 'response')
@@ -144,17 +162,17 @@ def generate(user, feature, contents, sdk, *, model_name=None, json_mode=False, 
                 except AIError as exc:
                     raise log_failure(exc, feature, model_name, request_id, attempt+1)
                 except Exception as exc:
-                    transient = isinstance(exc, (exceptions.ServiceUnavailable, exceptions.GatewayTimeout, TimeoutError))
+                    category = provider_error(exc).code
+                    transient = category in ('overload', 'timeout')
+                    fallback_eligible = category in FALLBACK_CODES
                     last_error = log_failure(exc, feature, model_name, request_id, attempt+1,
-                                             retrying=transient and (has_next or attempt+1 < attempts) and deadline-time.monotonic() > 1)
+                                             retrying=(fallback_eligible and has_next or transient and attempt+1 < attempts) and deadline-time.monotonic() > 1)
                     if last_error.retry_after:
                         cache.set(cooldown_key, {'until': time.time()+last_error.retry_after,
                             'message': str(last_error), 'code': last_error.code}, timeout=last_error.retry_after)
-                    if not transient:
-                        raise last_error from None
-                    if has_next:
+                    if fallback_eligible and has_next:
                         break
-                    if attempt+1 < attempts and deadline-time.monotonic() > 2:
+                    if transient and attempt+1 < attempts and deadline-time.monotonic() > 2:
                         time.sleep(0.75+random.uniform(0, 0.25))
                         continue
                     raise last_error from None
@@ -164,6 +182,11 @@ def generate(user, feature, contents, sdk, *, model_name=None, json_mode=False, 
     except Exception as exc:
         raise log_failure(exc, feature, model_name, request_id, 0) from None
     finally:
+        if client is not None:
+            try:
+                client.close()
+            except Exception:
+                logger.warning('Gemini client cleanup failed request_id=%s', request_id)
         # 잠금 만료 뒤 새 요청이 잡은 잠금을 이전 요청이 해제하지 않습니다.
         if cache.get(lock_key) == token:
             cache.delete(lock_key)

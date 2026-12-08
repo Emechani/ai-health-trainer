@@ -112,10 +112,9 @@ class DailyChatTests(TestCase):
         self.assertEqual(response.status_code, 403)
 
     @patch.dict('os.environ', {'GEMINI_API_KEY': 'test-only-key'})
-    @patch('records.views.genai.configure')
-    @patch('records.views.genai.GenerativeModel')
-    def test_prompt_uses_latest_user_goal_and_only_own_records(self, model_class, configure):
-        model_class.return_value.generate_content.return_value.text = '검증용 추천입니다.'
+    @patch('records.views.genai.Client')
+    def test_prompt_uses_latest_user_goal_and_only_own_records(self, model_class):
+        model_class.return_value.models.generate_content.return_value.text = '검증용 추천입니다.'
         UserProfile.objects.create(user=self.other, current_weight=65, target_weight=60)
         record = DailyRecord.objects.create(user=self.user)
         DailyRecord.objects.filter(pk=record.pk).update(date=DAY)
@@ -129,7 +128,7 @@ class DailyChatTests(TestCase):
 
         response = self.post_chat()
         self.assertEqual(response.status_code, 200)
-        prompt = model_class.return_value.generate_content.call_args.args[0]
+        prompt = model_class.return_value.models.generate_content.call_args.kwargs['contents']
         self.assertIn('목표 체중: 80kg', prompt)
         self.assertIn('시작 체중: 100kg', prompt)
         self.assertIn('목표 달성률: 50%', prompt)
@@ -140,33 +139,31 @@ class DailyChatTests(TestCase):
         self.profile.target_weight = 75
         self.profile.save()
         self.post_chat()
-        self.assertIn('목표 체중: 75kg', model_class.return_value.generate_content.call_args.args[0])
+        self.assertIn('목표 체중: 75kg', model_class.return_value.models.generate_content.call_args.kwargs['contents'])
         self.assertTrue(ChatMessage.objects.filter(user=self.user, is_ai=True, message='검증용 추천입니다.').exists())
-        configure.assert_called_with(api_key='test-only-key')
+        self.assertEqual(model_class.call_args.kwargs['api_key'], 'test-only-key')
 
     @patch.dict('os.environ', {'GEMINI_API_KEY': 'test-only-key'})
-    @patch('records.views.genai.configure')
-    @patch('records.views.genai.GenerativeModel')
-    def test_missing_profile_does_not_invent_a_goal(self, model_class, configure):
+    @patch('records.views.genai.Client')
+    def test_missing_profile_does_not_invent_a_goal(self, model_class):
         self.profile.delete()
-        model_class.return_value.generate_content.return_value.text = '프로필을 설정해 주세요.'
+        model_class.return_value.models.generate_content.return_value.text = '프로필을 설정해 주세요.'
         self.assertEqual(self.post_chat().status_code, 200)
-        prompt = model_class.return_value.generate_content.call_args.args[0]
+        prompt = model_class.return_value.models.generate_content.call_args.kwargs['contents']
         self.assertIn('프로필 미설정', prompt)
         self.assertNotIn('93kg', prompt)
 
     @patch.dict('os.environ', {'GEMINI_API_KEY': 'test-only-key'})
-    @patch('records.views.genai.configure')
-    @patch('records.views.genai.GenerativeModel')
-    def test_empty_goal_is_explicitly_marked_unknown(self, model_class, configure):
+    @patch('records.views.genai.Client')
+    def test_empty_goal_is_explicitly_marked_unknown(self, model_class):
         self.profile.target_weight = None
         self.profile.save()
-        model_class.return_value.generate_content.return_value.text = '목표를 설정해 주세요.'
+        model_class.return_value.models.generate_content.return_value.text = '목표를 설정해 주세요.'
         self.post_chat()
-        self.assertIn('목표 체중: 미설정', model_class.return_value.generate_content.call_args.args[0])
+        self.assertIn('목표 체중: 미설정', model_class.return_value.models.generate_content.call_args.kwargs['contents'])
 
     @patch.dict('os.environ', {'GEMINI_API_KEY': ''})
-    @patch('records.views.genai.GenerativeModel')
+    @patch('records.views.genai.Client')
     def test_missing_key_is_handled_without_calling_google(self, model_class):
         response = self.post_chat()
         self.assertEqual(response.status_code, 503)
@@ -175,20 +172,18 @@ class DailyChatTests(TestCase):
         self.assertEqual(ChatMessage.objects.filter(is_ai=True).count(), 0)
 
     @patch.dict('os.environ', {'GEMINI_API_KEY': 'test-only-key'})
-    @patch('records.views.genai.configure')
-    @patch('records.views.genai.GenerativeModel')
-    def test_provider_errors_are_not_exposed_or_saved_as_replies(self, model_class, configure):
-        model_class.return_value.generate_content.side_effect = RuntimeError('sensitive-provider-error')
+    @patch('records.views.genai.Client')
+    def test_provider_errors_are_not_exposed_or_saved_as_replies(self, model_class):
+        model_class.return_value.models.generate_content.side_effect = RuntimeError('sensitive-provider-error')
         response = self.post_chat()
         self.assertEqual(response.status_code, 503)
         self.assertNotContains(response, 'sensitive-provider-error', status_code=503)
         self.assertFalse(ChatMessage.objects.filter(is_ai=True).exists())
 
     @patch.dict('os.environ', {'GEMINI_API_KEY': 'test-only-key'})
-    @patch('records.views.genai.configure')
-    @patch('records.views.genai.GenerativeModel')
-    def test_empty_ai_reply_is_not_saved(self, model_class, configure):
-        model_class.return_value.generate_content.return_value.text = '  '
+    @patch('records.views.genai.Client')
+    def test_empty_ai_reply_is_not_saved(self, model_class):
+        model_class.return_value.models.generate_content.return_value.text = '  '
         self.assertEqual(self.post_chat().status_code, 503)
         self.assertFalse(ChatMessage.objects.filter(is_ai=True).exists())
 
@@ -225,12 +220,9 @@ class RecordRegressionTests(TestCase):
         self.user = User.objects.create_user(username='record-owner')
         UserProfile.objects.create(user=self.user, start_weight=100, current_weight=90, target_weight=80)
         self.client.force_login(self.user)
-        self.model_patch = patch('records.views.genai.GenerativeModel')
-        self.model = self.model_patch.start().return_value
+        self.model_patch = patch('records.views.genai.Client')
+        self.model = self.model_patch.start().return_value.models
         self.addCleanup(self.model_patch.stop)
-        config_patch = patch('records.views.genai.configure')
-        config_patch.start()
-        self.addCleanup(config_patch.stop)
 
     def image_upload(self):
         output = io.BytesIO()
@@ -256,7 +248,7 @@ class RecordRegressionTests(TestCase):
 
     def test_image_is_passed_to_model_and_stored_in_test_media(self):
         self.assertEqual(self.meal(image=self.image_upload()).status_code, 302)
-        contents = self.model.generate_content.call_args.args[0]
+        contents = self.model.generate_content.call_args.kwargs['contents']
         self.assertIsInstance(contents, list)
         self.assertIsInstance(contents[1], Image.Image)
         self.assertTrue(Meal.objects.get().image)
@@ -336,12 +328,9 @@ class NutritionAdviceSecurityTests(TestCase):
         UserProfile.objects.create(user=self.user, current_weight=90, target_weight=80)
         self.client.force_login(self.user)
         self.daily = DailyRecord.objects.create(user=self.user, date=current_chat_day())
-        self.model_patch = patch('records.views.genai.GenerativeModel')
-        self.model = self.model_patch.start().return_value
+        self.model_patch = patch('records.views.genai.Client')
+        self.model = self.model_patch.start().return_value.models
         self.addCleanup(self.model_patch.stop)
-        configure = patch('records.views.genai.configure')
-        configure.start()
-        self.addCleanup(configure.stop)
         key = patch.dict('os.environ', {'GEMINI_API_KEY': 'mock-only'})
         key.start()
         self.addCleanup(key.stop)
@@ -373,7 +362,7 @@ class NutritionAdviceSecurityTests(TestCase):
         response = self.client.post(reverse('meal_plan'), {'action': 'nutrition_advice', 'dietary_restrictions': '땅콩 제외'})
         self.assertEqual(response.status_code, 302)
         self.assertTrue(response.url.endswith('#nutrition'))
-        prompt = self.model.generate_content.call_args.args[0]
+        prompt = self.model.generate_content.call_args.kwargs['contents']
         self.assertIn('본인 영양 기록', prompt)
         self.assertIn('땅콩 제외', prompt)
         self.assertNotIn('다른 사람 비밀 식사', prompt)
