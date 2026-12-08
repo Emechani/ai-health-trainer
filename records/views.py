@@ -12,7 +12,6 @@ import math
 from decimal import Decimal, ROUND_HALF_UP
 import google.generativeai as genai
 from ai_engine.client import generate as generate_ai, model_for, AIError
-import re
 import calendar
 import json
 import hashlib
@@ -32,12 +31,6 @@ from main.google_activity import activity_provider
 from googleapiclient.discovery import build
 
 import PIL.Image 
-
-# 구글 캘린더 읽기 권한만 요청 (데이터 보호를 위해 읽기 전용으로 설정)
-SCOPES = [
-    'https://www.googleapis.com/auth/calendar.readonly',
-    'https://www.googleapis.com/auth/fitness.activity.read' # <- 추가!
-]
 
 # 프로젝트 전체 시간대는 유지하고, 대화의 하루만 한국 시간 기준으로 구분합니다.
 CHAT_TIMEZONE = ZoneInfo('Asia/Seoul')
@@ -60,6 +53,21 @@ def estimated_integer(value):
     if not number.is_finite() or number < 0 or number > 2147483647:
         raise ValueError('잘못된 AI 추정값')
     return int(number.quantize(Decimal('1'), rounding=ROUND_HALF_UP))
+
+
+def estimate_exercise_calories(user, exercise, current_weight):
+    """운동 등록과 수정에서 동일한 요청과 오류 처리를 사용합니다."""
+    start = datetime.combine(date.today(), exercise.start_time)
+    end = datetime.combine(date.today(), exercise.end_time)
+    duration_minutes = (end - start).total_seconds() / 60
+    dist_text = f" {exercise.distance_km}km의 거리를" if exercise.distance_km else ""
+    prompt = f"몸무게가 {current_weight}kg인 사람이 '{exercise.exercise_name}' 운동을{dist_text} {exercise.start_time.strftime('%H:%M')}부터 {exercise.end_time.strftime('%H:%M')}까지 (총 {int(duration_minutes)}분) 했습니다. 소모된 칼로리를 정수로만 대답해주세요. 오직 숫자만 출력하세요."
+    try:
+        response = generate_ai(user, 'exercise', prompt, genai)
+        return estimated_integer(response.text)
+    except Exception as e:
+        print("External service error:", type(e).__name__)
+        return None
 
 
 def recent_record_context(user, today):
@@ -359,20 +367,10 @@ def today_record(request, record_type="exercise"):
                 if custom_name:
                     exercise.exercise_name = custom_name
 
-                start = datetime.combine(date.today(), exercise.start_time)
-                end = datetime.combine(date.today(), exercise.end_time)
-                duration_minutes = (end - start).total_seconds() / 60
-                dist_text = f" {exercise.distance_km}km의 거리를" if exercise.distance_km else ""
-                
-                prompt = f"몸무게가 {profile.current_weight}kg인 사람이 '{exercise.exercise_name}' 운동을{dist_text} {exercise.start_time.strftime('%H:%M')}부터 {exercise.end_time.strftime('%H:%M')}까지 (총 {int(duration_minutes)}분) 했습니다. 소모된 칼로리를 정수로만 대답해주세요. 오직 숫자만 출력하세요."
-                
-                try:
-                    response = generate_ai(request.user, 'exercise', prompt, genai)
-                    exercise.calories_burned = estimated_integer(response.text)
-                except Exception as e:
-                    print("External service error:", type(e).__name__)
-                    exercise.calories_burned = None
-                    
+                exercise.calories_burned = estimate_exercise_calories(
+                    request.user, exercise, profile.current_weight,
+                )
+
                 exercise.save()
                 return redirect(f"{reverse('today_record')}?date={target_date.isoformat()}")
 
@@ -405,21 +403,10 @@ def exercise_edit(request, pk):
             if custom_name:
                 exercise.exercise_name = custom_name
 
-            start = datetime.combine(date.today(), exercise.start_time)
-            end = datetime.combine(date.today(), exercise.end_time)
-            duration_minutes = (end - start).total_seconds() / 60
-            dist_text = f" {exercise.distance_km}km의 거리를" if exercise.distance_km else ""
-            
-            prompt = f"몸무게가 {profile.current_weight}kg인 사람이 '{exercise.exercise_name}' 운동을{dist_text} {exercise.start_time.strftime('%H:%M')}부터 {exercise.end_time.strftime('%H:%M')}까지 (총 {int(duration_minutes)}분) 했습니다. 소모된 칼로리를 정수로만 대답해주세요. 오직 숫자만 출력하세요."
-            
-            try:
-                response = generate_ai(request.user, 'exercise', prompt, genai)
-                calories = estimated_integer(response.text)
-                exercise.calories_burned = calories
-            except Exception as e:
-                print("External service error:", type(e).__name__)
-                exercise.calories_burned = None
-                
+            exercise.calories_burned = estimate_exercise_calories(
+                request.user, exercise, profile.current_weight,
+            )
+
             exercise.save()
             if request.POST.get('from_page') == 'calendar':
                 return redirect('exercise_calendar')

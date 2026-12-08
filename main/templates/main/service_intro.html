@@ -1,0 +1,26 @@
+{% extends 'main/public_base.html' %}
+{% block title %}서비스 소개 · Health Overview{% endblock %}
+{% block content %}
+<section class="public-hero">
+    <p class="public-eyebrow">AI HEALTH ASSISTANT</p>
+    <h1>나의 기록에서 시작하는<br>건강한 변화</h1>
+    <p>Health Overview는 식사·운동·체중 기록을 모아 목표에 맞는 주간 실천 계획을 제안하는 학교 프로젝트입니다.</p>
+    <div class="public-actions"><a class="public-button primary" href="{% url 'signup' %}">회원가입</a><a class="public-button" href="{% url 'login' %}">로그인</a></div>
+    <p class="public-small">AI의 영양 추정과 운동 제안은 참고 정보이며 의학적 진단·처방이 아닙니다.</p>
+</section>
+<section aria-labelledby="features-title">
+    <h2 id="features-title">기록하고, 계획하고, 돌아보세요</h2>
+    <div class="public-grid">
+        <article class="public-card"><h3>식사·운동·체중 기록</h3><p>식사 사진이나 직접 입력한 음식, 운동 시간과 걸음 수, 체중 변화를 날짜별로 관리합니다.</p></article>
+        <article class="public-card"><h3>목표 실천과 AI 트레이너</h3><p>저장된 기록과 운동 습관을 참고한 주간 계획을 확인하고 상담합니다. 계획 수정은 미리보기를 확인한 뒤 적용합니다.</p></article>
+        <article class="public-card"><h3>주간 리포트·PDF</h3><p>일주일의 활동·식사·체중 기록을 요약하고, 저장된 AI 코멘트와 함께 PDF로 내려받습니다.</p></article>
+    </div>
+</section>
+<section class="public-card public-section" aria-labelledby="google-title">
+    <h2 id="google-title">Google 계정 연동은 선택 사항입니다</h2>
+    <p>Google Health와 Google Calendar는 각각 동의한 읽기 권한만 사용합니다. 걸음 수와 일정을 조회하며 Google Calendar 일정을 만들거나 수정하지 않습니다.</p>
+    <p>Health는 활동 기록을, Calendar는 일정을 확인하기 위한 연결입니다. 계정별 데이터 유무, Google의 앱 검증 상태와 API 접근 권한에 따라 이용 가능 범위가 달라질 수 있습니다.</p>
+    <p>AI 기능을 이용하면 음식 사진, 프로필의 필요한 항목, 식사·운동·걸음 수 등 최근 기록과 대화 내용의 일부가 Google Gemini API로 전달될 수 있습니다. Google 데이터의 이용·저장·전달 방식은 <a href="{% url 'privacy_policy' %}">개인정보처리방침</a>에서 확인해 주세요.</p>
+</section>
+<section class="public-card public-section"><h2>개인정보와 문의</h2><p>개인정보는 수집일로부터 최대 3개월 이내 보관하는 것을 운영 기준으로 합니다. 열람·정정·삭제와 Google 연결 해제 관련 문의는 <a href="mailto:hyechan8061@gmail.com">hyechan8061@gmail.com</a>으로 보내주세요.</p><a href="{% url 'privacy_policy' %}">개인정보처리방침 자세히 보기 →</a></section>
+{% endblock %}

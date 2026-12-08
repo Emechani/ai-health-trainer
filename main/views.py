@@ -22,7 +22,7 @@ from google.auth.transport.requests import Request
 from google.auth.exceptions import RefreshError
 from googleapiclient.errors import HttpError
 from google.oauth2.credentials import Credentials
-from .google_auth import CALENDAR_SCOPE, calendar_credentials, FITNESS_SCOPE, SCOPES, google_token_path, save_google_credentials, google_oauth_flow, fetch_google_token
+from .google_auth import CALENDAR_SCOPE, calendar_credentials, FITNESS_SCOPE, google_token_path, save_google_credentials, google_oauth_flow, fetch_google_token
 from googleapiclient.discovery import build
 
 from users.models import UserProfile, current_weight_day

@@ -7,7 +7,6 @@ from xml.sax.saxutils import escape
 from django.utils import timezone
 from zoneinfo import ZoneInfo
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
@@ -37,7 +36,6 @@ def report_pdf(data, start, end, saved, display_name):
     body = ParagraphStyle('report-body', fontName=FONT, fontSize=9, leading=15, textColor=INK, wordWrap='CJK', spaceAfter=6)
     heading = ParagraphStyle('report-heading', parent=body, fontSize=14, leading=21, spaceBefore=14, spaceAfter=10)
     small = ParagraphStyle('report-small', parent=body, fontSize=8, leading=12, textColor=MUTED)
-    center = ParagraphStyle('report-center', parent=body, alignment=TA_CENTER, fontSize=8, leading=13)
     title = ParagraphStyle('report-title', parent=body, fontSize=25, leading=35, spaceAfter=12)
 
     def p(value, style=body):

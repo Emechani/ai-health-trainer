@@ -1,0 +1,41 @@
+{% extends 'main/public_base.html' %}
+{% block title %}개인정보처리방침 · Health Overview{% endblock %}
+{% block content %}
+<article class="public-policy">
+<p class="public-eyebrow">PRIVACY POLICY</p>
+<h1>개인정보처리방침</h1>
+<p class="public-small">시행일: 2026년 12월 8일 · 서비스: Health Overview</p>
+<p>Health Overview 학교 프로젝트 운영자는 다음과 같이 개인정보와 Google 연동 데이터를 처리합니다. 문의 및 개인정보 관련 요청은 <a href="mailto:hyechan8061@gmail.com">hyechan8061@gmail.com</a>으로 접수합니다.</p>
+
+<h2>1. 처리하는 정보와 이용 목적</h2>
+<ul>
+    <li><strong>계정 정보:</strong> 로그인 ID, 비밀번호 해시, 등록한 복구 이메일을 회원 식별·로그인·계정 복구에 사용합니다. 비밀번호 원문 대신 해시를 저장합니다.</li>
+    <li><strong>프로필과 목표:</strong> 입력한 이름·닉네임, 프로필 색상, 체중·목표 체중, 운동 경험·가능 시간·선호 종목을 화면 표시와 계획 제안에 사용합니다.</li>
+    <li><strong>식사·운동·체중 기록:</strong> 음식 사진·이름·분량, 열량·영양소 추정치, 운동 종목·시간·거리·걸음 수, 체중과 기록 날짜를 기록 관리·달력·리포트·개인화 안내에 사용합니다.</li>
+    <li><strong>음식 조건과 AI 이용 기록:</strong> 입력한 음식 선호·알레르기·제한 조건, 상담 메시지·AI 응답, 생성한 계획과 리포트를 개인화 기능과 이전 결과 조회에 사용합니다.</li>
+    <li><strong>접속 관련 정보:</strong> 로그인·CSRF 보호에 필요한 쿠키, 브라우저의 화면 설정, 서버 운영 중 생성되는 접속·오류 로그를 인증·설정 유지·장애 대응에 사용합니다. 로그에는 접속 시각·요청 경로·IP 주소 등이 포함될 수 있습니다.</li>
+</ul>
+
+<h2>2. Google 계정 연결과 데이터 접근</h2>
+<p>사용자가 Google 연결 화면에서 승인한 범위에 한해 접근합니다. Google Health의 활동·운동 읽기 권한으로 날짜별 걸음 수를 조회해 저장하며, Calendar 읽기 권한으로 선택한 기간의 일정을 조회해 화면에 표시합니다. 이전 Google Fit 연결이 있는 경우 해당 읽기 권한을 사용한 기록이 남아 있을 수 있습니다.</p>
+<p>Google 계정 비밀번호를 서비스가 수집하는 방식이 아니라 OAuth 인증 토큰을 사용합니다. 연결을 유지하기 위한 액세스·갱신 토큰은 서버의 별도 비공개 파일에 저장합니다. Google 일정을 생성·수정·삭제하지 않습니다.</p>
+
+<h2>3. AI 분석 및 외부 서비스 처리</h2>
+<p>식사 이미지 분석·상담·계획 생성·주간 분석 기능에서 필요한 입력과 기록의 일부를 Google Gemini API로 전달합니다. 예를 들어 음식 사진·설명, 현재·목표 체중과 운동 습관, 식사·운동·Google에서 연동한 걸음 수 등 최근 기록, 음식 제한 조건과 상담 내용이 포함될 수 있습니다.</p>
+<p>프로젝트 서버와 데이터는 Google Cloud에서 운영하며, 계정 복구 이메일 발송에는 설정된 SMTP 서비스를 사용합니다. 이러한 외부 서비스에도 요청 처리에 필요한 데이터가 전달됩니다. 제공자의 자체 데이터 처리와 보관에는 해당 서비스의 약관과 정책이 적용되며, 아래 3개월 보관 기준은 운영자가 관리하는 서비스 저장소의 사본에 적용됩니다.</p>
+<p>본 프로젝트는 개인정보·Google 사용자 데이터를 판매하거나 맞춤형 광고에 사용하지 않으며, 자체적인 범용 AI 모델 학습 목적으로 이용하지 않습니다. Google API에서 받은 정보의 이용과 다른 API로의 전달은 Google API Services User Data Policy의 Limited Use 요구사항에 따라, 사용자에게 제공하는 기능에 필요한 범위로 제한합니다.</p>
+<p><a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener noreferrer" target="_blank">Google API Services User Data Policy</a> · <a href="https://ai.google.dev/gemini-api/terms" rel="noopener noreferrer" target="_blank">Gemini API 약관</a> · <a href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">Google 개인정보처리방침</a></p>
+
+<h2>4. 보관 기간과 삭제</h2>
+<p><strong>서비스에서 수집·저장한 개인정보와 Google 연동 데이터의 보관 기간은 각 정보의 수집일로부터 최대 3개월 이내입니다.</strong> 더 일찍 삭제를 요청하면 본인 확인 후 요청 범위의 정보를 삭제합니다. 보관 기간이 지난 데이터는 운영자가 삭제하며, DB뿐 아니라 업로드 이미지·인증 토큰·운영 로그·백업에 포함된 개인정보도 같은 보관 기준으로 관리합니다.</p>
+<p>식사·운동·체중 등 화면에서 수정·삭제할 수 있는 기록은 해당 기능을 이용할 수 있습니다. 계정 전체, 상담·계획·리포트, 인증 토큰 등 일괄 삭제는 문의 이메일로 요청해 주세요. 서버에 보관된 정보 삭제와 별개로, 사용자가 직접 내려받은 PDF나 개인적으로 저장한 사본은 본인이 관리해야 합니다.</p>
+
+<h2>5. 열람·정정·삭제 및 Google 연결 해제</h2>
+<p><a href="mailto:hyechan8061@gmail.com">hyechan8061@gmail.com</a>으로 요청 목적과 서비스의 로그인 ID를 보내주세요. 필요한 경우 본인 확인 절차를 안내합니다. 비밀번호·API 키·Google 인증 토큰은 이메일에 보내지 마세요.</p>
+<p><a href="https://myaccount.google.com/connections" rel="noopener noreferrer" target="_blank">Google 계정의 외부 서비스 연결 관리</a>에서 이 앱의 접근 권한을 철회할 수 있습니다. 권한 철회는 이후 Google 데이터 접근을 중단시키는 것이며, 이미 저장된 기록의 삭제도 원하면 별도로 운영자에게 요청해 주세요.</p>
+
+<h2>6. 보호 조치와 방침 변경</h2>
+<p>운영 서비스는 HTTPS와 로그인·CSRF 보호를 사용합니다. API 키·인증 토큰·운영 DB·업로드 파일은 공개 소스 코드와 구분해 관리하며, 사용자별 기록 접근을 제한합니다. 개발·장애 대응에 필요한 경우를 제외하고 운영자가 개인 기록에 접근하지 않도록 관리합니다.</p>
+<p>처리 목적·항목·보관 기간 등 방침이 바뀌면 이 페이지의 내용과 시행일을 갱신합니다.</p>
+</article>
+{% endblock %}
