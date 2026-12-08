@@ -1,5 +1,6 @@
 {% extends 'registration/auth_base.html' %}
 {% block title %}회원가입 · AI헬스 트레이너{% endblock %}
+{% block auth_page_class %}auth-signup{% endblock %}
 {% block content %}<h1 id="auth-title">건강한 변화의 시작</h1><p class="subtitle">계정을 만들고 나에게 맞는 목표를 시작해 보세요.<br>현재 체중은 시작 체중으로도 저장되며, 체중 입력은 선택 사항입니다.</p>
 <form method="post">{% csrf_token %}{% include 'registration/auth_fields.html' with signup=True %}<button class="primary" type="submit">계정 만들기</button></form>
 <p class="account-footer">이미 계정이 있으신가요? <a href="{% url 'login' %}">로그인</a></p>{% endblock %}

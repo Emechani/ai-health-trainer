@@ -34,6 +34,7 @@ class MealEditForm(forms.ModelForm):
     class Meta:
         model = Meal
         fields = ['meal_type', 'food_name', 'calories', 'carbs', 'protein', 'fat']
+        labels = {'meal_type': '식사 종류', 'food_name': '음식 이름'}
 
 
 class ExerciseForm(forms.ModelForm):

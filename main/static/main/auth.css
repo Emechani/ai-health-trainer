@@ -1,0 +1,48 @@
+/* 로그인·회원가입·계정 복구·비밀번호 변경의 공통 화면 */
+.auth-page { box-sizing: border-box; margin: 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; padding: 24px; background: #f6f7fb; color: #192b41; font: 14px/1.7 'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif; }
+.auth-page * { box-sizing: border-box; }
+.auth-page :is(button,input,select) { font: inherit; }
+.auth-page a { color: #466774; text-underline-offset: 4px; }
+.auth-page .auth-shell { width: 100%; max-width: 480px; margin: auto; border: 1px solid #dfe5eb; border-radius: 20px; background: #fff; box-shadow: 0 8px 28px rgba(25,43,65,.05); overflow: hidden; }
+.auth-page.auth-signup .auth-shell { max-width: 760px; }
+.auth-page .auth-intro { padding: 24px 28px 0; background: transparent; }
+.auth-page .brand { display: inline-flex; align-items: center; gap: 12px; color: #192b41; font-size: 13px; font-weight: 700; text-decoration: none; }
+.auth-page .auth-mark { display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 40px; border-radius: 10px; background: #192b41; color: #fff; font-size: 15px; }
+.auth-page .auth-content { padding: 22px 28px 24px; min-width: 0; }
+.auth-page h1 { margin: 0 0 6px; color: #192b41; font-size: 25px; line-height: 1.4; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.auth-page .subtitle { margin: 0 0 22px; color: #71808a; font-size: 13px; line-height: 1.7; }
+.auth-page .fields { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; }
+.auth-page .signup-fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.auth-page .field { min-width: 0; }
+.auth-page .field label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; }
+.auth-page .field :is(input,select) { width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid #dae3e8; border-radius: 10px; background: #f7f9fb; color: #192b41; font-size: 16px; }
+.auth-page .field :is(input,select):focus { outline: 3px solid rgba(84,110,122,.16); border-color: #7895a2; }
+.auth-page .field:has(.errorlist) :is(input,select) { border-color: #bf4f5b; }
+.auth-page .help { margin-top: 6px; color: #73818b; font-size: 12px; line-height: 1.7; }
+.auth-page .help ul { padding-left: 18px; margin-block: 6px; }
+.auth-page .errorlist { margin-block: 8px; padding-left: 18px; color: #ad3548; font-size: 13px; }
+.auth-page .notice { margin: 18px 0; padding: 12px 14px; background: #edf5f7; border-radius: 10px; color: #58717d; font-size: 13px; }
+.auth-page .primary { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 20px; padding: 12px 18px; border: 0; border-radius: 10px; background: #192b41; color: #fff; font-weight: 700; text-decoration: none; cursor: pointer; }
+.auth-page .primary:hover { background: #2c4058; }
+.auth-page .account-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 18px; margin-top: 16px; font-size: 12px; }
+.auth-page .account-footer { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid #e5eaed; text-align: center; color: #71808a; font-size: 12px; }
+.auth-page :is(a,button):focus-visible { outline: 3px solid #7394aa; outline-offset: 4px; }
+html[data-theme="dark"] .auth-page .auth-intro { background: transparent; }
+html[data-theme="dark"] .auth-page .brand { color: #e6edf7; }
+html[data-theme="dark"] .auth-page .auth-shell { border-color: #344255; }
+@media (max-width: 760px) {
+    .auth-page { padding: max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom)); }
+    .auth-page .auth-shell { max-width: 420px; }
+    .auth-page .auth-intro { padding: 22px 24px 0; }
+    .auth-page .auth-content { padding: 22px 24px 20px; }
+    .auth-page h1 { font-size: 24px; }
+    .auth-page .signup-fields { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 760px) and (max-height: 660px) {
+    .auth-page .auth-intro { padding-top: 16px; }
+    .auth-page .auth-content { padding-top: 16px; padding-bottom: 16px; }
+    .auth-page .subtitle { margin-bottom: 16px; }
+    .auth-page .fields { gap: 12px; }
+    .auth-page .primary { margin-top: 16px; }
+    .auth-page .account-footer { margin-top: 12px; padding-top: 10px; }
+}

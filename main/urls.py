@@ -3,6 +3,7 @@ from . import views # 현재 폴더(.)의 views.py를 가져옴
 from . import public_pages, pwa
 
 urlpatterns = [
+    path('app-icons/<str:filename>', pwa.icon, name='pwa_icon'),
     path('manifest.webmanifest', pwa.manifest, name='pwa_manifest'),
     path('service-worker.js', pwa.service_worker, name='pwa_service_worker'),
     path('offline/', pwa.offline, name='pwa_offline'),

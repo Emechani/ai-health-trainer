@@ -1,49 +1,7 @@
 {% extends 'registration/auth_base.html' %}
 {% block title %}로그인 · AI헬스 트레이너{% endblock %}
 {% block auth_page_class %}auth-login{% endblock %}
-{% block extra_styles %}
-<style>
-@media (max-width: 760px) {
-    body.auth-login {
-        min-height: 100vh; min-height: 100svh;
-        display: flex; flex-direction: column;
-        padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom));
-        background: #f6f7fb;
-    }
-    .auth-login .auth-shell {
-        width: 100%; max-width: 420px; min-height: 0;
-        grid-template-columns: minmax(0, 1fr);
-        margin: auto; border: 1px solid #dfe5eb; border-radius: 20px;
-        box-shadow: 0 8px 28px rgba(25,43,65,.05);
-    }
-    .auth-login .auth-intro { padding: 22px 24px 0; background: transparent; }
-    .auth-login .auth-intro h2, .auth-login .auth-intro p { display: none; }
-    .auth-login .brand { display: flex; align-items: center; gap: 12px; font-size: 12px; letter-spacing: .04em; color: #192b41; }
-    .auth-login .brand::before { content: 'AI'; display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 40px; border-radius: 10px; background: #192b41; color: white; font-size: 15px; letter-spacing: -.04em; }
-    .auth-login .auth-content { padding: 22px 24px 20px; }
-    .auth-login h1 { font-size: 24px; line-height: 1.4; margin-bottom: 6px; }
-    .auth-login .subtitle { font-size: 13px; line-height: 1.6; margin-bottom: 22px; }
-    .auth-login .fields { gap: 16px; }
-    .auth-login .field label { margin-bottom: 6px; font-size: 13px; }
-    .auth-login .field input { min-height: 48px; font-size: 16px; border-radius: 10px; }
-    .auth-login .primary { min-height: 48px; margin-top: 20px; border-radius: 10px; background: #192b41; }
-    .auth-login .account-links { margin-top: 16px; gap: 10px 18px; font-size: 12px; }
-    .auth-login .account-footer { margin: 16px 0 0; padding-top: 14px; font-size: 12px; line-height: 1.7; }
-    .auth-login .errorlist { margin-block: 8px; }
-    html[data-theme="dark"] .auth-login .auth-intro { background: transparent; }
-    html[data-theme="dark"] .auth-login .brand { color: #e6edf7; }
-    html[data-theme="dark"] .auth-login .auth-shell { border-color: #344255; }
-}
-@media (max-width: 760px) and (max-height: 660px) {
-    .auth-login .auth-intro { padding-top: 16px; }
-    .auth-login .auth-content { padding-top: 16px; padding-bottom: 16px; }
-    .auth-login .subtitle { margin-bottom: 16px; }
-    .auth-login .fields { gap: 12px; }
-    .auth-login .primary { margin-top: 16px; }
-    .auth-login .account-footer { margin-top: 12px; padding-top: 10px; }
-}
-</style>
-{% endblock %}
+
 {% block content %}<h1 id="auth-title">다시 만나 반가워요</h1><p class="subtitle">로그인하고 오늘의 건강 기록을 이어가세요.</p>
 <form method="post">{% csrf_token %}{% include 'registration/auth_fields.html' %}
 <input type="hidden" name="next" value="{{ next }}"><button class="primary" type="submit">로그인</button></form>

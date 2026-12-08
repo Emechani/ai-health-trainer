@@ -7,7 +7,11 @@
     const installed = () => standalone.matches || navigator.standalone === true;
     const message = text => { if (status) status.textContent = text; };
     const refresh = () => {
-        buttons.forEach(button => { button.hidden = installed() || !pendingInstall; });
+        buttons.forEach(button => {
+            button.hidden = false;
+            button.disabled = installed();
+            button.textContent = installed() ? '앱으로 실행 중' : '앱 설치';
+        });
         if (installed()) message('설치된 앱으로 실행 중입니다. 홈 화면 아이콘에서 다시 열 수 있습니다.');
     };
 
@@ -19,7 +23,13 @@
         if (!installed()) message('앱을 설치할 수 있습니다. 아래 앱 설치 버튼을 눌러 주세요.');
     });
     buttons.forEach(button => button.addEventListener('click', async () => {
-        if (!pendingInstall) return;
+        if (!pendingInstall) {
+            message('현재 브라우저에서는 메뉴를 통해 설치해 주세요. 아래에서 Android·iPhone·PC 방법을 확인할 수 있습니다.');
+            const methods = document.getElementById('pwa-install-methods');
+            methods?.scrollIntoView({block: 'start'});
+            methods?.focus({preventScroll: true});
+            return;
+        }
         const prompt = pendingInstall;
         pendingInstall = null;
         button.disabled = true;
