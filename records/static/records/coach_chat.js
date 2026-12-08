@@ -31,11 +31,42 @@
         let selectedChatDate = chatToday;
         let chatBusy = false;
         let historyBusy = false;
+        let retryUntil = 0;
+
+        function showChatFailure(data, message, revising) {
+            const input = document.getElementById('chat-input');
+            input.value = message;
+            const bubble = appendMessage('chat-ai', '안내', data.message || '답변을 가져오지 못했습니다.');
+            if (data.request_id) {
+                const reference = document.createElement('p');
+                reference.textContent = '오류 확인 번호: ' + data.request_id;
+                bubble.append(reference);
+            }
+            const seconds = Math.min(300, Math.max(0, Number(data.retry_after) || 0));
+            retryUntil = Math.max(retryUntil, Date.now() + seconds * 1000);
+            const retry = document.createElement('button');
+            retry.type = 'button';
+            retry.className = 'button';
+            retry.textContent = seconds ? `${seconds}초 후 다시 시도 가능` : '다시 시도';
+            retry.disabled = seconds > 0;
+            retry.addEventListener('click', () => {
+                if (chatBusy || historyBusy || planRevisionBusy || selectedChatDate !== chatToday || Date.now() < retryUntil) return;
+                input.value = message;
+                document.getElementById('chat-request-mode').value = revising ? 'revise' : 'chat';
+                sendMessage();
+            });
+            bubble.append(retry);
+            if (seconds) setTimeout(() => {
+                retry.disabled = false;
+                retry.textContent = '다시 시도';
+                updateChatControls();
+            }, seconds * 1000 + 50);
+        }
 
         function updateChatControls() {
             const archive = !chatToday || selectedChatDate !== chatToday;
             document.getElementById('chat-input').disabled = chatBusy || historyBusy || archive;
-            document.getElementById('chat-send-button').disabled = chatBusy || historyBusy || archive;
+            document.getElementById('chat-send-button').disabled = chatBusy || historyBusy || archive || Date.now() < retryUntil;
             document.getElementById('chat-date').disabled = chatBusy || historyBusy;
             document.getElementById('chat-today-button').disabled = chatBusy || historyBusy;
             document.getElementById('chat-input').placeholder = archive ? '이전 대화는 읽기 전용입니다.' : '질문을 입력하세요...';
@@ -117,6 +148,7 @@
         }
 
         async function sendMessage() {
+            if (Date.now() < retryUntil) return;
             if (chatBusy || historyBusy || planRevisionBusy || selectedChatDate !== chatToday) return;
             await checkChatDay();
             if (chatBusy || historyBusy || planRevisionBusy || selectedChatDate !== chatToday) return;
@@ -149,11 +181,10 @@
                     appendMessage('chat-ai', '🤖 AI 트레이너', data.reply);
                     if (data.proposal) showPlanRevision(data.proposal);
                 } else {
-                    appendMessage('chat-ai', '안내', data.message || '답변을 가져오지 못했습니다.');
-                    if (revising) input.value = message;
+                    showChatFailure(data, message, revising);
                 }
             } catch (error) {
-                appendMessage('chat-ai', '안내', '서버와 통신할 수 없습니다. 잠시 후 다시 시도해주세요.');
+                showChatFailure({message:'서버와 통신할 수 없습니다. 요청이 처리되었을 수 있으니 대화·기록을 먼저 확인한 뒤 다시 시도해 주세요.'}, message, revising);
             } finally {
                 chatBusy = false;
                 updateChatControls();

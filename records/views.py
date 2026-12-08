@@ -9,6 +9,8 @@ from django.views.decorators.http import require_GET, require_POST, require_http
 from django.views.decorators.cache import never_cache
 from zoneinfo import ZoneInfo
 import math
+import logging
+import uuid
 from decimal import Decimal, ROUND_HALF_UP
 import google.generativeai as genai
 from ai_engine.client import generate as generate_ai, model_for, AIError
@@ -681,13 +683,16 @@ def ai_chat_api(request):
         return JsonResponse({'status': 'success', 'reply': reply, 'today': current_chat_day().isoformat()})
     except AIError as exc:
         response = JsonResponse({'status': 'error', 'message': str(exc), 'today': current_chat_day().isoformat(),
-            'retry_after': exc.retry_after}, status=429 if exc.code in ('busy', 'rate_limit') else 503)
+            'retry_after': exc.retry_after, 'error_code': exc.code, 'request_id': exc.request_id}, status=429 if exc.code in ('busy', 'rate_limit') else 503)
         if exc.retry_after:
             response['Retry-After'] = str(exc.retry_after)
         return response
-    except Exception:
+    except Exception as exc:
         # 외부 API 오류 원문에는 인증 정보가 포함될 수 있어 사용자에게 노출하지 않습니다.
-        return JsonResponse({'status': 'error', 'message': '트레이너가 잠시 자리를 비웠습니다. 잠시 후 다시 시도해 주세요.', 'today': current_chat_day().isoformat()}, status=503)
+        request_id = uuid.uuid4().hex[:12]
+        logging.getLogger(__name__).error('Chat processing failed request_id=%s exception=%s', request_id, type(exc).__name__)
+        return JsonResponse({'status': 'error', 'message': '트레이너가 잠시 자리를 비웠습니다. 잠시 후 다시 시도해 주세요.',
+                             'request_id': request_id, 'today': current_chat_day().isoformat()}, status=503)
 
 
 @login_required(login_url='/accounts/login/')

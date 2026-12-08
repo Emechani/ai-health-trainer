@@ -50,3 +50,15 @@ sudo systemctl is-active ai-health-trainer
 ```
 
 실제 AI·Google 응답은 운영 환경에서 별도 확인해야 합니다. 개발 검증은 모의 AI 및 임시 DB를 사용합니다.
+
+## AI 오류 확인
+
+상담 오류 화면의 `오류 확인 번호`는 서버 로그의 `request_id`와 연결됩니다. 공통 AI 호출 로그에는 기능·모델·오류 분류·외부 HTTP 상태·예외 클래스·시도 횟수·재시도 여부만 남깁니다. API 키, 사용자 질문, 응답 내용, 외부 예외 원문은 기록하지 않습니다.
+
+```bash
+sudo journalctl -u ai-health-trainer --since "10 minutes ago" --no-pager | grep -E 'Gemini failure|Chat processing failed'
+```
+
+`category=rate_limit`은 요청 한도·할당량, `authentication`은 인증·권한, `model`은 모델 미발견, `request`는 요청 형식, `timeout`은 시간 초과, `overload`는 일시적 서비스 장애입니다. 실제 외부 요청은 `http_status`와 `exception`을 함께 확인합니다. `attempt=0`은 설정 확인·대기 제한 또는 호출 준비 단계로 외부 응답이 없을 수 있습니다.
+
+기존의 제한적 자동 재시도를 유지하며 무한 재시도는 하지 않습니다. 실패한 질문은 입력란에 복구되고 다시 시도 버튼이 표시됩니다. 서버가 대기 시간을 지정한 경우 해당 시간 동안 재전송을 막습니다. SDK 지원 종료 경고 자체가 장애 원인을 확정하지는 않으므로, 이번 수정은 SDK·모델을 변경하지 않습니다.

@@ -1,5 +1,6 @@
 """기존 Gemini SDK를 사용하는 기능별 호출·오류·동시 요청 관리."""
 import hashlib
+import logging
 import os
 import random
 import time
@@ -9,12 +10,29 @@ from types import SimpleNamespace
 from django.core.cache import cache
 from google.api_core import exceptions
 
+logger = logging.getLogger(__name__)
+
 
 class AIError(Exception):
-    def __init__(self, message, code='unavailable', retry_after=0):
+    def __init__(self, message, code='unavailable', retry_after=0, request_id=''):
         super().__init__(message)
         self.code = code
         self.retry_after = retry_after
+        self.request_id = request_id
+
+
+def log_failure(exc, feature, model_name, request_id, attempt, *, retrying=False):
+    # 예외 원문·traceback에는 키/URL/요청 내용이 섞일 수 있어 허용한 메타데이터만 기록합니다.
+    error = exc if isinstance(exc, AIError) else provider_error(exc)
+    status = getattr(exc, 'code', None)
+    status = int(status) if isinstance(status, int) else '-'
+    model_label = ''.join(c for c in str(model_name)[:120] if c.isalnum() or c in '-_./')
+    logger.warning(
+        'Gemini failure request_id=%s feature=%s model=%s category=%s http_status=%s exception=%s attempt=%s retrying=%s',
+        request_id, feature, model_label, error.code, status, type(exc).__name__, attempt, retrying,
+    )
+    error.request_id = request_id
+    return error
 
 
 MODEL_SETTINGS = {
@@ -56,9 +74,11 @@ def provider_error(exc):
 
 
 def generate(user, feature, contents, sdk, *, model_name=None, json_mode=False, cache_seconds=0):
+    request_id = uuid.uuid4().hex[:12]
     api_key = os.environ.get('GEMINI_API_KEY', '').strip()
     if not api_key:
-        raise AIError('AI 연결 설정이 필요합니다. 관리자에게 문의해 주세요.', 'configuration')
+        error = AIError('AI 연결 설정이 필요합니다. 관리자에게 문의해 주세요.', 'configuration')
+        raise log_failure(error, feature, model_name or model_for(feature), request_id, 0)
     model_name = model_name or model_for(feature)
     project = hashlib.sha256(api_key.encode()).hexdigest()[:16]
     model_key = hashlib.sha256(model_name.encode()).hexdigest()[:16]
@@ -74,10 +94,12 @@ def generate(user, feature, contents, sdk, *, model_name=None, json_mode=False, 
     cooldown = cache.get(cooldown_key)
     if cooldown:
         seconds = max(1, int(cooldown['until']-time.time()+1))
-        raise AIError(cooldown['message'], cooldown['code'], seconds)
+        error = AIError(cooldown['message'], cooldown['code'], seconds)
+        raise log_failure(error, feature, model_name, request_id, 0)
     token = uuid.uuid4().hex
     if not cache.add(lock_key, token, timeout=120):
-        raise AIError('같은 AI 요청을 처리 중입니다. 잠시 기다려 주세요.', 'busy', 3)
+        error = AIError('같은 AI 요청을 처리 중입니다. 잠시 기다려 주세요.', 'busy', 3)
+        raise log_failure(error, feature, model_name, request_id, 0)
     try:
         timeout = bounded_setting('AI_TIMEOUT_SECONDS', 25, 5, 45)
         retries = bounded_setting('AI_TRANSIENT_RETRIES', 1, 0, 1)
@@ -95,14 +117,15 @@ def generate(user, feature, contents, sdk, *, model_name=None, json_mode=False, 
                 if result_key:
                     cache.set(result_key, text, timeout=min(cache_seconds, 300))
                 return SimpleNamespace(text=text)
-            except AIError:
-                raise
+            except AIError as exc:
+                raise log_failure(exc, feature, model_name, request_id, attempt+1)
             except Exception as exc:
                 transient = isinstance(exc, (exceptions.ServiceUnavailable, exceptions.DeadlineExceeded, TimeoutError))
+                error = log_failure(exc, feature, model_name, request_id, attempt+1,
+                                    retrying=transient and attempt < retries)
                 if transient and attempt < retries:
                     time.sleep(0.75+random.uniform(0, 0.25))
                     continue
-                error = provider_error(exc)
                 if error.retry_after:
                     cache.set(cooldown_key, {'until': time.time()+error.retry_after,
                         'message': str(error), 'code': error.code}, timeout=error.retry_after)
@@ -110,7 +133,7 @@ def generate(user, feature, contents, sdk, *, model_name=None, json_mode=False, 
     except AIError:
         raise
     except Exception as exc:
-        raise provider_error(exc) from None
+        raise log_failure(exc, feature, model_name, request_id, 0) from None
     finally:
         # 잠금 만료 뒤 새 요청이 잡은 잠금을 이전 요청이 해제하지 않습니다.
         if cache.get(lock_key) == token:

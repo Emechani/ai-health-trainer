@@ -374,6 +374,11 @@ clarify: 필수 정보가 부족하거나 여러 작업·여러 기록 후보가
             request_text=message.strip(), expires_at=timezone.now()+TTL)
         return answer(request.user, '변경안을 준비했습니다. 날짜·값·삭제 여부를 확인하고 변경 적용을 눌러 주세요. 아직 기록은 바뀌지 않았습니다.', proposal=proposal(change))
     except AIError as exc:
-        return JsonResponse({'status': 'error', 'message': str(exc)}, status=503)
+        response = JsonResponse({'status': 'error', 'message': str(exc), 'error_code': exc.code,
+                                 'request_id': exc.request_id, 'retry_after': exc.retry_after},
+                                status=429 if exc.code in ('busy', 'rate_limit') else 503)
+        if exc.retry_after:
+            response['Retry-After'] = str(exc.retry_after)
+        return response
     except (ValueError, ValidationError, KeyError, TypeError) as exc:
         return JsonResponse({'status': 'error', 'message': str(exc) if isinstance(exc, (ValueError, ValidationError)) else '필수 정보를 확인해 주세요.'}, status=400)
