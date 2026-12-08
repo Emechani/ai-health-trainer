@@ -100,13 +100,17 @@
                 <div class="form-actions" style="margin: 0; padding: 0; border: 0;">
                     <a href="#weight-history" class="button">체중 기록 ↓</a>
                     <a href="#exercise-habits" class="button">운동 습관 ↓</a>
-                    <a href="{% url 'pwa_install' %}" class="button">앱 설치</a>
                     <a href="{% url 'home' %}" class="button back-link">← 홈으로</a>
                 </div>
                 </div>
             </header>
             <div class="profile-layout">
                 <div class="form-column">
+                    <section class="card" aria-labelledby="pwa-install-heading" style="margin-bottom: 20px;">
+                        <h2 id="pwa-install-heading">앱 설치</h2>
+                        <p class="help-text">홈 화면에 Health Overview를 추가해 바로 실행하세요.</p>
+                        <a class="button button-primary" href="{% url 'pwa_install' %}">앱 설치 안내 →</a>
+                    </section>
                     <section class="card" aria-labelledby="profile-heading">
                         <div class="section-heading">
                             <div class="icon-box" aria-hidden="true">👤</div>
