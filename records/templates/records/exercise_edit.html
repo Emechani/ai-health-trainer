@@ -5,7 +5,9 @@
 {% block form_content %}
 <form method="post" class="record-edit-form">
     {% csrf_token %}
-    {{ form.as_p }}
+    <div class="record-edit-fields exercise-edit-fields">
+        {{ form.as_p }}
+    </div>
     <input type="hidden" name="from_page" value="{{ request.GET.from }}">
     <div class="form-actions">
         <button class="button button-primary" type="submit">수정 완료</button>

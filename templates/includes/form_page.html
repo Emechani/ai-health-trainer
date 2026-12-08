@@ -1,13 +1,28 @@
 {% extends 'users/profile_update.html' %}
 {% block app_page_class %}page-form{% endblock %}
 {% block extra_styles %}
-    .stitch-app .record-form-card { max-width: 860px; margin-inline: auto; }
-    .record-edit-form p { margin: 0 0 20px; }
-    .record-edit-form p label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
+    .stitch-app.page-form .main-content { padding: 24px 40px; }
+    .stitch-app.page-form .header-wrapper { margin-bottom: 18px; padding-bottom: 16px; }
+    .stitch-app.page-form .stitch-eyebrow { margin-bottom: 8px; }
+    .stitch-app.page-form h1 { font-size: 28px; }
+    .stitch-app.page-form .record-form-card { width: 100%; max-width: 960px; margin-inline: auto; padding: 22px; }
+    .record-edit-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; }
+    .record-edit-fields > .errorlist, .exercise-edit-fields > p:first-of-type { grid-column: 1 / -1; }
+    .record-edit-form p { margin: 0 0 14px; min-width: 0; }
+    .record-edit-fields > p { margin: 0; }
+    .record-edit-form p label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; }
     .record-edit-form p input, .record-edit-form p select { width: 100%; }
-    .record-edit-form p input + select, .record-edit-form p select + input { margin-top: 10px; }
-    .record-edit-form .helptext { display: block; margin-top: 8px; font-size: 12px; line-height: 1.8; }
+    .record-edit-form p input + select, .record-edit-form p select + input { margin-top: 8px; }
+    .record-edit-form .helptext { display: block; margin-top: 6px; font-size: 12px; line-height: 1.6; }
+    .stitch-app.page-form .record-edit-form .form-note { margin-top: 16px; padding: 10px 14px; font-size: 12px; }
+    .stitch-app.page-form .record-edit-form .form-actions { margin-top: 16px; padding-top: 16px; }
     .record-edit-form .form-actions .button { flex: 1; }
+    @media (max-width: 760px) {
+        .stitch-app.page-form .main-content { padding: 16px; }
+        .stitch-app.page-form .record-form-card { padding: 18px; }
+        .stitch-app.page-form h1 { font-size: 24px; }
+        .record-edit-fields { grid-template-columns: minmax(0, 1fr); }
+    }
 {% endblock %}
 {% block main_content %}
 <div class="header-wrapper">

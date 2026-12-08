@@ -5,7 +5,9 @@
 {% block form_content %}
 <form method="post" class="record-edit-form">
     {% csrf_token %}
-    {{ form.as_p }}
+    <div class="record-edit-fields">
+        {{ form.as_p }}
+    </div>
     <div class="form-note">영양소는 g 단위 정수로 입력해 주세요. 빈칸은 미분석, 0은 실제 0으로 구분합니다. 일부 식사 기록만으로 영양 결핍을 판단하지 않습니다.</div>
     <div class="form-actions">
         <button type="submit" class="button button-primary">수정 완료</button>
