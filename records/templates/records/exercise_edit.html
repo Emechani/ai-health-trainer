@@ -1,32 +1,21 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="UTF-8">
-    <title>운동 기록 수정</title>
-</head>
-<body style="padding: 20px; font-family: sans-serif;">
-    {% include 'includes/standalone_navigation.html' %}
-    <h2>✏️ 운동 기록 수정</h2>
-    <div style="border: 1px solid #ccc; padding: 20px; border-radius: 8px; max-width: 400px;">
-        <form method="POST">
-            {% csrf_token %}
-            {{ form.as_p }}
-            
-            <!-- 1. 꼬리표를 숨겨서 뷰(views.py)로 같이 전송합니다 -->
-            <input type="hidden" name="from_page" value="{{ request.GET.from }}">
-        
-            <button type="submit">수정 완료</button>
-        
-            <!-- 2. 취소 버튼도 꼬리표가 있으면 달력으로, 없으면 오늘의 기록으로 보냅니다 -->
-            {% if request.GET.from == 'calendar' %}
-                <a href="{% url 'exercise_calendar' %}">취소</a>
-            {% else %}
-                <a href="{% url 'today_record' %}">취소</a>
-            {% endif %}
-        </form>
+{% extends 'includes/form_page.html' %}
+{% block page_title %}운동 기록 수정 · Health Overview{% endblock %}
+{% block form_heading %}운동 기록 수정{% endblock %}
+{% block form_description %}저장한 운동 정보를 확인하고 수정하세요. 저장 시 소모 칼로리를 다시 추정합니다.{% endblock %}
+{% block form_content %}
+<form method="post" class="record-edit-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="hidden" name="from_page" value="{{ request.GET.from }}">
+    <div class="form-actions">
+        <button class="button button-primary" type="submit">수정 완료</button>
+        {% if request.GET.from == 'calendar' %}
+        <a class="button" href="{% url 'exercise_calendar' %}">취소하고 돌아가기</a>
+        {% else %}
+        <a class="button" href="{% url 'today_record' %}?date={{ form.instance.daily_record.date|date:'Y-m-d' }}">취소하고 돌아가기</a>
+        {% endif %}
     </div>
-
-    <!-- 오늘의 기록 화면과 동일한 드롭다운 제어 스크립트 추가 -->
+</form>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const realInput = document.getElementById('id_exercise_name');
@@ -43,7 +32,8 @@
             `;
             
             realInput.parentNode.insertBefore(selectBox, realInput);
-            realInput.style.marginLeft = '10px';
+            selectBox.id = 'exercise-kind';
+            selectBox.setAttribute('aria-label', '운동 종목 선택');
     
             // 초기값 세팅
             const currentVal = realInput.value;
@@ -91,5 +81,4 @@
             });
         });
     </script>
-</body>
-</html>
+{% endblock %}

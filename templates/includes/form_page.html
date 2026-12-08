@@ -1,0 +1,23 @@
+{% extends 'users/profile_update.html' %}
+{% block app_page_class %}page-form{% endblock %}
+{% block extra_styles %}
+    .stitch-app .record-form-card { max-width: 860px; margin-inline: auto; }
+    .record-edit-form p { margin: 0 0 20px; }
+    .record-edit-form p label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
+    .record-edit-form p input, .record-edit-form p select { width: 100%; }
+    .record-edit-form p input + select, .record-edit-form p select + input { margin-top: 10px; }
+    .record-edit-form .helptext { display: block; margin-top: 8px; font-size: 12px; line-height: 1.8; }
+    .record-edit-form .form-actions .button { flex: 1; }
+{% endblock %}
+{% block main_content %}
+<div class="header-wrapper">
+    <div class="header">
+        <span class="stitch-eyebrow">HEALTH OVERVIEW / RECORD SETTINGS</span>
+        <h1>{% block form_heading %}{% endblock %}</h1>
+        <p>{% block form_description %}{% endblock %}</p>
+    </div>
+</div>
+<section class="card record-form-card">
+    {% block form_content %}{% endblock %}
+</section>
+{% endblock %}
