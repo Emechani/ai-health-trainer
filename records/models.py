@@ -115,3 +115,15 @@ class WeeklyReport(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=['user', 'start_date'], name='unique_weekly_report_user_date')]
+
+
+class AssistantChange(models.Model):
+    """대화 변경안의 소유권·만료·중복 적용을 DB에서 관리합니다."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    nonce = models.CharField(max_length=64, unique=True)
+    payload = models.JSONField()
+    signature = models.CharField(max_length=64)
+    request_text = models.CharField(max_length=2000)
+    status = models.CharField(max_length=12, default='pending')
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()

@@ -1,0 +1,53 @@
+        <dialog class="chat-section coach-drawer" id="ai-trainer" data-chat-url="{% url 'ai_chat_api' %}" data-history-url="{% url 'chat_history_api' %}" data-action-url="{% url 'assistant_actions' %}" data-today="{{ chat_today|default:'' }}" aria-labelledby="coach-title">
+            <header class="coach-heading"><div><span class="stitch-eyebrow">AI COACHING</span><h3 id="coach-title">AI 트레이너</h3></div><button type="button" class="button coach-close" data-coach-close autofocus aria-label="AI 대화 닫기">닫기 ✕</button></header>
+            <details class="coach-options"><summary>대화 설정 · 이전 대화 보기</summary>
+            <div class="plan-revision-controls">
+                <label for="chat-request-mode">대화 방식</label>
+                <select id="chat-request-mode"><option value="chat">일반 상담</option><option value="revise">수정하기</option></select>
+                <details class="plan-revision-help"><summary>수정·조회 안내</summary><p>운동·식사·체중 기록, 목표·프로필·운동 습관·음식 조건과 이번 주 계획을 변경할 수 있습니다. 변경안을 확인하고 적용해야 저장됩니다. 날짜별 기록·일정 조회와 Google 연결 상태 확인도 가능합니다. 비밀번호·복구 이메일·Google 권한은 기존 보안 화면에서 직접 설정합니다.</p></details>
+            </div>
+
+            <div class="chat-history-controls">
+                <select id="chat-date" aria-label="대화 날짜 선택" onchange="loadChatHistory(this.value)">
+                    <option value="{{ chat_today }}">오늘 · {{ chat_today }}</option>
+                    {% for chat_date in chat_dates %}<option value="{{ chat_date }}">{{ chat_date }} 대화</option>{% endfor %}
+                </select>
+                <button type="button" id="chat-today-button" onclick="loadChatHistory(chatToday)">오늘 대화</button>
+            </div>
+            </details>
+            <p id="chat-status" class="chat-status" role="status">오늘 대화 · 한국 시간 기준</p>
+
+            <div class="chat-box" id="chat-box">
+
+                <div class="chat-msg chat-ai">
+                    <strong>🤖 AI 트레이너:</strong><br>
+                    안녕하세요! 오늘의 운동이나 식단에 대해 궁금한 점을 물어보세요!
+                </div>
+
+
+
+            </div>
+
+            <section id="plan-revision-preview" class="plan-revision-preview" hidden aria-labelledby="plan-revision-title">
+                <h4 id="plan-revision-title">변경안 · 아직 미적용</h4>
+                <p id="plan-revision-summary"></p><div id="plan-revision-changes"></div>
+                <p>표시된 항목만 변경됩니다. 삭제는 되돌릴 수 없으니 내용을 확인해 주세요. 변경안은 15분 동안 유효합니다.</p>
+                <div class="plan-revision-actions"><button type="button" id="plan-revision-apply">변경 적용</button><button type="button" id="plan-revision-dismiss">취소</button></div>
+            </section>
+            <p id="plan-revision-status" role="status"></p>
+            <input type="hidden" id="coach-csrf" value="{{ csrf_token }}">
+            <div class="chat-input-area">
+                <input
+                    type="text"
+                    id="chat-input"
+                    maxlength="2000"
+                    placeholder="질문을 입력하세요..."
+                    onkeypress="if(event.key === 'Enter') sendMessage()"
+                >
+
+                <button type="button" id="chat-send-button" onclick="sendMessage()">
+                    전송
+                </button>
+            </div>
+
+        </dialog>

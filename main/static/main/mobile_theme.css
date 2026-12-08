@@ -55,12 +55,7 @@
     .stitch-app.page-profile .profile-panel { order: -1; }
     .stitch-app.page-profile .profile-panel :is(.eyebrow,.avatar,.panel-note) { display: none; }
     .stitch-app.page-profile .profile-layout { gap: 0; }
-    .stitch-app.page-calendar:not(.mobile-chat-open) .chat-section { display: none; }
-    .stitch-app.page-calendar.mobile-chat-open .main-content { display: none; }
-    .stitch-app.page-calendar.mobile-chat-open .chat-section { display: flex; flex-direction: column; min-height: calc(100dvh - 150px); background: var(--canvas); border: 0; padding: 16px; overflow: visible; }
-    .stitch-app.page-calendar.mobile-chat-open .chat-box { height: auto; max-height: none; flex: 1 0 auto; overflow: visible; padding: 10px 0; background: transparent; }
     .stitch-app .chat-msg { max-width: 94%; font-size: 14px; overflow-wrap: anywhere; }
-    .stitch-app.page-calendar.mobile-chat-open .chat-input-area { position: sticky; bottom: calc(72px + env(safe-area-inset-bottom)); padding: 10px 0; background: var(--canvas); margin-top: 12px; }
     .mobile-chat-back { min-height: 44px; font-weight: 700; text-decoration: none; }
     .stitch-app.page-home .record-reminder p { display: block; }
     .stitch-app.page-home .record-reminder p strong { color: #344457 !important; font-size: 13px; white-space: normal; }
@@ -142,7 +137,6 @@
     .stitch-app .mobile-day-agenda { border-top: 1px solid #edf0f7; margin-top: 16px; padding-top: 16px; }
     .stitch-app .mobile-day-agenda h3 { font-size: 14px; }
     .stitch-app #mobile-day-records li { border: 0; border-radius: 10px; padding: 12px; margin: 8px 0; background: #eff3ff; overflow-wrap: anywhere; }
-    .stitch-app.page-calendar.mobile-chat-open .chat-section { padding: 16px; }
     .stitch-app .chat-section h3 { font-size: 18px; border: 0; margin: 8px 0; padding: 0; }
     .stitch-app .chat-history-controls { gap: 8px; }
     .stitch-app .chat-history-controls select { flex: 1; width: 100%; font-size: 12px !important; }

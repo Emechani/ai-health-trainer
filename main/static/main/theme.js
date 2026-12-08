@@ -8,6 +8,13 @@
         document.documentElement.dataset.theme = theme;
         document.querySelectorAll('[data-theme-select]').forEach(select => { select.value = selected; });
     }
+    document.addEventListener('app:theme', event => {
+        const value = event.detail?.theme;
+        if (!['light', 'dark', 'system'].includes(value)) return;
+        selected = value;
+        try { localStorage.setItem(key, selected); } catch (_) {}
+        apply();
+    });
     apply();
     preference.addEventListener('change', () => { if (selected === 'system') apply(); });
     document.addEventListener('DOMContentLoaded', () => {

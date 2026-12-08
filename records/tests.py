@@ -195,7 +195,7 @@ class DailyChatTests(TestCase):
     @patch('records.views.build')
     @patch('records.views.Credentials.from_authorized_user_file')
     @patch('records.views.os.path.exists', return_value=True)
-    def test_calendar_initially_renders_only_today_and_archive_selector(self, exists, credentials, build):
+    def test_calendar_lazily_loads_history_with_archive_selector(self, exists, credentials, build):
         credentials.return_value.valid = True
         build.return_value.events.return_value.list.return_value.execute.return_value = {'items': []}
         self.chat('오늘 표시할 대화', NOW)
@@ -203,11 +203,11 @@ class DailyChatTests(TestCase):
         with patch('records.views.current_chat_day', return_value=DAY):
             response = self.client.get(reverse('exercise_calendar'))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, '오늘 표시할 대화')
+        self.assertNotContains(response, '오늘 표시할 대화')
         self.assertNotContains(response, '어제 숨길 대화')
         self.assertContains(response, '2026-10-08 대화')
         self.assertContains(response, 'id="chat-date"')
-        self.assertContains(response, 'scheduleMidnightCheck')
+        self.assertContains(response, 'records/coach_chat.js')
 
 
 class RecordRegressionTests(TestCase):

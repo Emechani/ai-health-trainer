@@ -656,8 +656,6 @@
         }
     </style>
     {% include 'includes/stitch_assets.html' %}
-    <link rel="stylesheet" href="{% static 'records/coach_drawer.css' %}">
-    <script src="{% static 'records/coach_drawer.js' %}" defer></script>
 </head>
 
 <body class="stitch-app page-calendar">
@@ -669,7 +667,7 @@
 
         <!-- 2. 중앙 달력 영역 -->
         <main class="main-content">
-            <div class="coach-launch-bar"><button type="button" class="button button-primary" data-coach-open aria-controls="ai-trainer" aria-expanded="false" aria-haspopup="dialog">AI 트레이너와 대화하기 →</button></div><header class="header-wrapper"><div class="header"><span class="stitch-eyebrow">INDEX 02 / CALENDAR &amp; COACHING</span><h1>달력</h1><p>나의 일정과 건강 기록을 함께 확인하세요.</p></div></header>
+<header class="header-wrapper"><div class="header"><span class="stitch-eyebrow">INDEX 02 / CALENDAR &amp; COACHING</span><h1>달력</h1><p>나의 일정과 건강 기록을 함께 확인하세요.</p></div></header>
             <div class="cal-inner-box">
 
                 <div class="cal-header">
@@ -771,76 +769,10 @@
         </main>
 
         <!-- 3. 오른쪽 AI 트레이너 -->
-        <dialog class="chat-section coach-drawer" id="ai-trainer" aria-labelledby="coach-title">
-            <header class="coach-heading"><div><span class="stitch-eyebrow">AI COACHING</span><h3 id="coach-title">AI 트레이너</h3></div><button type="button" class="button coach-close" data-coach-close autofocus aria-label="AI 대화 닫기">닫기 ✕</button></header>
-            <details class="coach-options"><summary>대화 설정 · 이전 대화 보기</summary>
-            <div class="plan-revision-controls">
-                <label for="chat-request-mode">대화 방식</label>
-                <select id="chat-request-mode"><option value="chat">일반 상담</option><option value="revise">이번 주 계획 수정</option></select>
-                <details class="plan-revision-help"><summary>계획 수정 안내</summary><p>수정 요청 예: “오늘부터 걷기를 10분으로 줄여줘.” 수정안을 확인하고 적용해야 계획이 바뀝니다. 목표 체중·운동 가능 시간은 프로필에서 수정해 주세요.</p></details>
-            </div>
 
-            <div class="chat-history-controls">
-                <select id="chat-date" aria-label="대화 날짜 선택" onchange="loadChatHistory(this.value)">
-                    <option value="{{ chat_today }}">오늘 · {{ chat_today }}</option>
-                    {% for chat_date in chat_dates %}<option value="{{ chat_date }}">{{ chat_date }} 대화</option>{% endfor %}
-                </select>
-                <button type="button" id="chat-today-button" onclick="loadChatHistory(chatToday)">오늘 대화</button>
-            </div>
-            </details>
-            <p id="chat-status" class="chat-status" role="status">오늘 대화 · 한국 시간 기준</p>
-
-            <div class="chat-box" id="chat-box">
-
-                <div class="chat-msg chat-ai">
-                    <strong>🤖 AI 트레이너:</strong><br>
-                    안녕하세요! 오늘의 운동이나 식단에 대해 궁금한 점을 물어보세요!
-                </div>
-
-                {% for chat in chat_history %}
-
-                    {% if chat.is_ai %}
-                    <div class="chat-msg chat-ai">
-                        <strong>🤖 AI 트레이너:</strong><br>
-                        <div class="chat-content" data-ai-markdown>{{ chat.message }}</div>
-                    </div>
-                    {% else %}
-                    <div class="chat-msg chat-user">
-                        <strong>나:</strong><br>
-                        <div class="chat-content">{{ chat.message }}</div>
-                    </div>
-                    {% endif %}
-
-                {% endfor %}
-
-            </div>
-
-            <section id="plan-revision-preview" class="plan-revision-preview" hidden aria-labelledby="plan-revision-title">
-                <h4 id="plan-revision-title">주간 계획 수정안 · 아직 미적용</h4>
-                <p id="plan-revision-summary"></p><div id="plan-revision-changes"></div>
-                <p>지난 날짜와 실제 기록은 유지됩니다. 수정안은 15분 동안 유효합니다.</p>
-                <div class="plan-revision-actions"><button type="button" id="plan-revision-apply">계획에 적용</button><button type="button" id="plan-revision-dismiss">취소</button></div>
-            </section>
-            <p id="plan-revision-status" role="status"></p>
-            <div class="chat-input-area">
-                <input
-                    type="text"
-                    id="chat-input"
-                    maxlength="2000"
-                    placeholder="질문을 입력하세요..."
-                    onkeypress="if(event.key === 'Enter') sendMessage()"
-                >
-
-                <button type="button" id="chat-send-button" onclick="sendMessage()">
-                    전송
-                </button>
-            </div>
-
-        </dialog>
 
     </div>
 
-    <script src="{% static 'records/chat_markdown.js' %}"></script>
     <!-- 4. AI 채팅 JavaScript -->
     <script>
         // 모바일에서는 좁은 날짜 칸 대신 선택한 날짜의 내용을 별도 목록으로 표시합니다.
@@ -887,258 +819,12 @@
 
         // 메시지를 HTML로 직접 삽입하지 않고 텍스트로 표시
         // 사용자가 입력한 HTML이 실행되는 문제를 방지
-        function appendMessage(type, sender, message) {
-            const chatBox = document.getElementById('chat-box');
-
-            const messageElement = document.createElement('div');
-            messageElement.className = `chat-msg ${type}`;
-
-            const senderElement = document.createElement('strong');
-            senderElement.textContent = sender + ':';
-
-            const contentElement = document.createElement('div');
-            contentElement.className = 'chat-content';
-            contentElement.textContent = message;
-            if (type === 'chat-ai' && window.renderChatMarkdown) {
-                window.renderChatMarkdown(contentElement, message);
-            }
-
-            messageElement.appendChild(senderElement);
-            messageElement.appendChild(document.createElement('br'));
-            messageElement.appendChild(contentElement);
-
-            chatBox.appendChild(messageElement);
-            chatBox.scrollTop = chatBox.scrollHeight;
-
-            return messageElement;
-        }
-
-        let chatToday = '{{ chat_today|escapejs }}';
-        let selectedChatDate = chatToday;
-        let chatBusy = false;
-        let historyBusy = false;
-
-        function updateChatControls() {
-            const archive = selectedChatDate !== chatToday;
-            document.getElementById('chat-input').disabled = chatBusy || historyBusy || archive;
-            document.getElementById('chat-send-button').disabled = chatBusy || historyBusy || archive;
-            document.getElementById('chat-date').disabled = chatBusy || historyBusy;
-            document.getElementById('chat-today-button').disabled = chatBusy || historyBusy;
-            document.getElementById('chat-input').placeholder = archive ? '이전 대화는 읽기 전용입니다.' : '질문을 입력하세요...';
-            document.getElementById('chat-request-mode').disabled = archive || chatBusy || historyBusy || planRevisionBusy;
-            for (const id of ['plan-revision-apply','plan-revision-dismiss']) {
-                document.getElementById(id).disabled = archive || chatBusy || historyBusy || planRevisionBusy;
-            }
-        }
-
-        function populateChatDates(dates) {
-            const select = document.getElementById('chat-date');
-            const values = [...new Set([chatToday, ...dates])].filter(value => value <= chatToday).sort().reverse();
-            select.replaceChildren();
-            for (const value of values) {
-                const option = document.createElement('option');
-                option.value = value;
-                option.textContent = value === chatToday ? `오늘 · ${value}` : `${value} 대화`;
-                select.appendChild(option);
-            }
-            select.value = selectedChatDate;
-        }
-
-        async function loadChatHistory(day) {
-            if (historyBusy) return false;
-            historyBusy = true;
-            updateChatControls();
-            const status = document.getElementById('chat-status');
-            status.textContent = '대화를 불러오는 중입니다...';
-            try {
-                const response = await fetch("{% url 'chat_history_api' %}?date=" + encodeURIComponent(day), {cache: 'no-store'});
-                const data = await response.json();
-                if (!response.ok || data.status !== 'success') throw new Error(data.message || '대화를 불러오지 못했습니다.');
-                chatToday = data.today;
-                selectedChatDate = data.date;
-                populateChatDates(data.dates);
-                document.getElementById('chat-box').replaceChildren();
-                if (!data.messages.length) {
-                    appendMessage('chat-ai', '🤖 AI 트레이너', selectedChatDate === chatToday
-                        ? '새로운 하루의 대화입니다. 오늘의 운동이나 식단에 대해 질문해보세요!'
-                        : '이 날짜에 저장된 대화가 없습니다.');
-                }
-                for (const item of data.messages) {
-                    appendMessage(item.is_ai ? 'chat-ai' : 'chat-user', item.is_ai ? '🤖 AI 트레이너' : '나', item.message);
-                }
-                status.textContent = selectedChatDate === chatToday
-                    ? '오늘 대화 · 한국 시간 기준'
-                    : `${selectedChatDate} 대화 · 읽기 전용`;
-                return true;
-            } catch (error) {
-                document.getElementById('chat-date').value = selectedChatDate;
-                status.textContent = '대화를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';
-                return false;
-            } finally {
-                historyBusy = false;
-                updateChatControls();
-            }
-        }
-
-        async function checkChatDay() {
-            if (chatBusy || historyBusy) return;
-            try {
-                const response = await fetch("{% url 'chat_history_api' %}?status=1", {cache: 'no-store'});
-                const data = await response.json();
-                if (!response.ok || data.status !== 'success') return;
-                if (data.today !== chatToday) {
-                    const viewingToday = selectedChatDate === chatToday;
-                    const oldToday = chatToday;
-                    chatToday = data.today;
-                    if (viewingToday) {
-                        if (!await loadChatHistory(chatToday)) { chatToday = oldToday; updateChatControls(); }
-                    } else {
-                        populateChatDates([...document.getElementById('chat-date').options].map(option => option.value));
-                        updateChatControls();
-                    }
-                }
-            } catch (error) {
-                // 통신이 복구되면 다시 확인하며, 입력 중인 문장은 유지합니다.
-            }
-        }
-
-        async function sendMessage() {
-            if (chatBusy || historyBusy || planRevisionBusy || selectedChatDate !== chatToday) return;
-            await checkChatDay();
-            if (chatBusy || historyBusy || planRevisionBusy || selectedChatDate !== chatToday) return;
-            const input = document.getElementById('chat-input');
-            const message = input.value.trim();
-            if (!message || message.length > 2000) return;
-            chatBusy = true;
-            updateChatControls();
-            appendMessage('chat-user', '나', message);
-            input.value = '';
-            const revising = document.getElementById('chat-request-mode').value === 'revise';
-            if (revising) showPlanRevision(null);
-            try {
-                const response = await fetch(revising ? "{% url 'plan_revision' %}" : "{% url 'ai_chat_api' %}", {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}'},
-                    body: JSON.stringify({message: message, date: selectedChatDate})
-                });
-                const data = await response.json();
-                if (data.today && data.today !== chatToday) {
-                    chatToday = data.today;
-                    await loadChatHistory(chatToday);
-                    if (response.status === 409) {
-                        input.value = message;
-                        document.getElementById('chat-status').textContent = '날짜가 바뀌었습니다. 질문을 다시 전송해 주세요.';
-                    } else if (data.status !== 'success') {
-                        appendMessage('chat-ai', '안내', data.message || '답변을 가져오지 못했습니다.');
-                    }
-                } else if (response.ok && data.status === 'success') {
-                    appendMessage('chat-ai', '🤖 AI 트레이너', data.reply);
-                    if (data.proposal) showPlanRevision(data.proposal);
-                } else {
-                    appendMessage('chat-ai', '안내', data.message || '답변을 가져오지 못했습니다.');
-                    if (revising) input.value = message;
-                }
-            } catch (error) {
-                appendMessage('chat-ai', '안내', '서버와 통신할 수 없습니다. 잠시 후 다시 시도해주세요.');
-            } finally {
-                chatBusy = false;
-                updateChatControls();
-                if (selectedChatDate === chatToday) input.focus();
-            }
-        }
-
-        let pendingPlanRevision = null;
-        let planRevisionBusy = false;
-        function showPlanRevision(proposal) {
-            pendingPlanRevision = proposal;
-            const preview = document.getElementById('plan-revision-preview');
-            preview.hidden = !proposal;
-            const changes = document.getElementById('plan-revision-changes');
-            changes.replaceChildren();
-            if (!proposal) return;
-            document.getElementById('plan-revision-summary').textContent = '요청: ' + proposal.request + '\n' + proposal.summary;
-            for (const change of proposal.changes) {
-                const day = document.createElement('details');
-                const title = document.createElement('summary');
-                title.textContent = change.date + ' 변경 내용';
-                day.append(title);
-                for (const [label, value] of [['변경 전', change.before], ['변경 후', change.after]]) {
-                    const heading = document.createElement('strong');
-                    heading.textContent = label;
-                    const exercise = document.createElement('p');
-                    exercise.textContent = value.exercise_minutes ? `${value.exercise_name} ${value.exercise_minutes}분` : '휴식일';
-                    const action = document.createElement('p');
-                    action.textContent = value.action;
-                    day.append(heading, exercise, action);
-                    for (const meal of value.meals) {
-                        const item = document.createElement('p');
-                        item.textContent = `${meal.label}: ${meal.food_name} · ${meal.portion} · ${meal.calories} kcal (추정치)`;
-                        day.append(item);
-                    }
-                }
-                changes.append(day);
-            }
-            document.getElementById('plan-revision-status').textContent = '미리보기입니다. 적용 버튼을 눌러야 홈과 목표 실천에 반영됩니다.';
-        }
-        async function finishPlanRevision(action) {
-            if (!pendingPlanRevision || planRevisionBusy || chatBusy || historyBusy || selectedChatDate !== chatToday) return;
-            planRevisionBusy = true;
-            const buttons = ['plan-revision-apply','plan-revision-dismiss'].map(id => document.getElementById(id));
-            buttons.forEach(button => { button.disabled = true; });
-            const status = document.getElementById('plan-revision-status');
-            try {
-                const response = await fetch("{% url 'plan_revision' %}", {
-                    method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':'{{ csrf_token }}'},
-                    body:JSON.stringify({action,nonce:pendingPlanRevision.nonce})
-                });
-                const data = await response.json();
-                status.textContent = data.message || '요청을 처리하지 못했습니다.';
-                if (response.ok && data.status === 'success') {
-                    showPlanRevision(null);
-                    if (action === 'apply') {
-                        appendMessage('chat-ai','🤖 AI 트레이너',data.message);
-                        const link = document.createElement('a');
-                        link.href = data.plan_url;
-                        link.textContent = '적용된 목표 실천 보기 →';
-                        status.append(document.createElement('br'), link);
-                    }
-                } else if (response.status === 409) {
-                    showPlanRevision(null);
-                }
-            } catch (_) {
-                status.textContent = '처리 결과를 확인하지 못했습니다. 페이지를 새로고침해 확인해 주세요.';
-            } finally {
-                planRevisionBusy = false;
-                updateChatControls();
-            }
-        }
-        document.getElementById('plan-revision-apply').addEventListener('click', () => finishPlanRevision('apply'));
-        document.getElementById('plan-revision-dismiss').addEventListener('click', () => finishPlanRevision('dismiss'));
-        fetch("{% url 'plan_revision' %}", {cache:'no-store'}).then(response => response.ok ? response.json() : null).then(data => {
-            if (data && data.proposal) showPlanRevision(data.proposal);
-        }).catch(() => {});
-
-        // 자정 전환, 백그라운드 탭 복귀, 절전 해제 후에도 서버의 오늘 날짜를 확인합니다.
-        function scheduleMidnightCheck() {
-            const koreaNow = new Date(Date.now() + 9 * 60 * 60 * 1000);
-            const elapsed = ((koreaNow.getUTCHours() * 60 + koreaNow.getUTCMinutes()) * 60 + koreaNow.getUTCSeconds()) * 1000 + koreaNow.getUTCMilliseconds();
-            setTimeout(async () => { await checkChatDay(); scheduleMidnightCheck(); }, 86400000 - elapsed + 300);
-        }
-        window.addEventListener('load', function () {
-            const chatBox = document.getElementById('chat-box');
-            chatBox.scrollTop = chatBox.scrollHeight;
+        window.addEventListener('load', () => {
             const todayCell = document.querySelector('.today-cell');
-            const chatOnly = new URL(location.href).searchParams.get('chat') === '1';
-            if (todayCell && !chatOnly && !location.hash) {
+            if (todayCell && new URL(location.href).searchParams.get('chat') !== '1' && !location.hash) {
                 todayCell.scrollIntoView({block: 'center', inline: 'nearest'});
             }
-            updateChatControls();
-            checkChatDay();
-            scheduleMidnightCheck();
         });
-        document.addEventListener('visibilitychange', () => { if (!document.hidden) checkChatDay(); });
-        setInterval(checkChatDay, 60000);
-
     </script>
 </body>
 </html>

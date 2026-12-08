@@ -2,9 +2,11 @@
 from django.urls import path
 from . import views
 from .plan_revision import plan_revision
+from .assistant_actions import assistant_actions
 from .weekly_report import weekly_report, weekly_report_pdf
 
 urlpatterns = [
+    path('api/chat/actions/', assistant_actions, name='assistant_actions'),
     path('weekly-report/', weekly_report, name='weekly_report'),
     path('weekly-report/pdf/', weekly_report_pdf, name='weekly_report_pdf'),
     path('goal-progress/', views.goal_progress, name='goal_progress'),

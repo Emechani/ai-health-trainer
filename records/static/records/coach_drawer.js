@@ -10,6 +10,7 @@
         drawer.showModal();
         document.body.classList.add('coach-is-open');
         triggers.forEach(button => button.setAttribute('aria-expanded', 'true'));
+        document.dispatchEvent(new Event('coach:opened'));
         const messages = document.getElementById('chat-box');
         messages.scrollTop = messages.scrollHeight;
     };
