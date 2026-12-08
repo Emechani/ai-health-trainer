@@ -1,8 +1,12 @@
 from django.urls import path
 from . import views # 현재 폴더(.)의 views.py를 가져옴
-from . import public_pages
+from . import public_pages, pwa
 
 urlpatterns = [
+    path('manifest.webmanifest', pwa.manifest, name='pwa_manifest'),
+    path('service-worker.js', pwa.service_worker, name='pwa_service_worker'),
+    path('offline/', pwa.offline, name='pwa_offline'),
+    path('install/', pwa.install, name='pwa_install'),
     path('about/', public_pages.service_intro, name='service_intro'),
     path('privacy/', public_pages.privacy_policy, name='privacy_policy'),
     path('google-health/sync-steps/', views.sync_health_steps, name='sync_health_steps'),

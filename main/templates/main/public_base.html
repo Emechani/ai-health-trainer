@@ -7,11 +7,12 @@
     <title>{% block title %}Health Overview{% endblock %}</title>
     <script src="{% static 'main/theme.js' %}"></script>
     <link rel="stylesheet" href="{% static 'main/public_pages.css' %}">
+{% include 'includes/pwa_assets.html' %}
 </head>
 <body class="public-page">
 <header class="public-header">
     <a class="public-brand" href="{% url 'service_intro' %}"><span aria-hidden="true">HO</span> HEALTH OVERVIEW</a>
-    <nav aria-label="서비스 안내"><a href="{% url 'service_intro' %}">서비스 소개</a><a href="{% url 'privacy_policy' %}">개인정보처리방침</a><a href="{% url 'login' %}">로그인</a></nav>
+    <nav aria-label="서비스 안내"><a href="{% url 'service_intro' %}">서비스 소개</a><a href="{% url 'privacy_policy' %}">개인정보처리방침</a><a href="{% url 'login' %}">로그인</a><a href="{% url 'pwa_install' %}">앱 설치</a></nav>
 </header>
 <main id="main-content" class="public-content">{% block content %}{% endblock %}</main>
 <footer class="public-footer">

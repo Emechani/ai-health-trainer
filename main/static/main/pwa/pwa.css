@@ -1,0 +1,6 @@
+/* 설치 안내에만 적용하며 기존 화면의 배치와 테마는 유지합니다. */
+[data-pwa-install][hidden] { display: none !important; }
+.public-page .pwa-install-status { margin-block: 16px; }
+.public-page .pwa-install-steps { padding-left: 22px; }
+.public-page .pwa-install-steps li { margin-bottom: 12px; }
+.public-page .pwa-install-icon { display: block; width: 72px; height: 72px; border-radius: 16px; margin-bottom: 20px; }
