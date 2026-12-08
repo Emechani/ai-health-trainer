@@ -90,7 +90,7 @@ def find_username(request):
                              .order_by('pk').values_list('username', flat=True))
             try:
                 if usernames:
-                    send_mail('Health Overview 아이디 안내',
+                    send_mail('AI헬스 트레이너 아이디 안내',
                               '요청하신 로그인 아이디입니다.\n\n' + '\n'.join(usernames)
                               + '\n\n직접 요청하지 않았다면 이 메일을 무시해 주세요.',
                               settings.DEFAULT_FROM_EMAIL, [email])

@@ -14,7 +14,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.graphics.shapes import Drawing, Rect, String
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Table, TableStyle, Spacer, PageBreak
 
-FONT = 'HO-NanumGothic'
+FONT = 'AIHealth-NanumGothic'
 FONT_LOCK = Lock()
 INK = colors.HexColor('#172538')
 MUTED = colors.HexColor('#657486')
@@ -115,13 +115,13 @@ def report_pdf(data, start, end, saved, display_name):
     story.extend([Spacer(1, 12), p('AI 코멘트는 일부 기록에 대한 참고 의견이며 의학적 진단·처방이 아닙니다. 다음 주 제안은 저장된 목표를 자동으로 변경하지 않습니다.', small)])
     output = BytesIO()
     document = SimpleDocTemplate(output, pagesize=A4, rightMargin=42, leftMargin=42, topMargin=55, bottomMargin=48,
-                                 title=f'Health Overview Weekly Report {start}', author='Health Overview')
+                                 title=f'AI헬스 트레이너 주간 건강 리포트 {start}', author='AI헬스 트레이너')
 
     def page_frame(canvas, doc):
         canvas.saveState()
         canvas.setFont(FONT, 8)
         canvas.setFillColor(MUTED)
-        canvas.drawString(42, A4[1]-30, 'HEALTH OVERVIEW / WEEKLY REPORT')
+        canvas.drawString(42, A4[1]-30, 'AI헬스 트레이너 / 주간 건강 리포트')
         canvas.setStrokeColor(LINE)
         canvas.line(42, 35, A4[0]-42, 35)
         canvas.drawString(42, 23, f'{start:%Y.%m.%d} - {end:%Y.%m.%d}')

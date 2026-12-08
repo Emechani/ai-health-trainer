@@ -122,7 +122,7 @@ def weekly_report_pdf(request):
     except Exception:
         return HttpResponse('PDF를 만들지 못했습니다. 잠시 후 다시 시도해 주세요.', status=503, content_type='text/plain; charset=utf-8')
     response = HttpResponse(content, content_type='application/pdf')
-    response['Content-Disposition'] = f'attachment; filename="health-overview-weekly-{start.isoformat()}.pdf"'
+    response['Content-Disposition'] = f'attachment; filename="ai-health-trainer-weekly-{start.isoformat()}.pdf"'
     response['Cache-Control'] = 'private, no-store'
     return response
 

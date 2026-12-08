@@ -4,19 +4,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Health Overview{% endblock %}</title>
+    <title>{% block title %}AI헬스 트레이너{% endblock %}</title>
     <script src="{% static 'main/theme.js' %}"></script>
     <link rel="stylesheet" href="{% static 'main/public_pages.css' %}">
 {% include 'includes/pwa_assets.html' %}
 </head>
 <body class="public-page">
 <header class="public-header">
-    <a class="public-brand" href="{% url 'service_intro' %}"><span aria-hidden="true">HO</span> HEALTH OVERVIEW</a>
+    <a class="public-brand" href="{% url 'service_intro' %}"><span aria-hidden="true">AI</span> AI헬스 트레이너</a>
     <nav aria-label="서비스 안내"><a href="{% url 'service_intro' %}">서비스 소개</a><a href="{% url 'privacy_policy' %}">개인정보처리방침</a><a href="{% url 'login' %}">로그인</a><a href="{% url 'pwa_install' %}">앱 설치</a></nav>
 </header>
 <main id="main-content" class="public-content">{% block content %}{% endblock %}</main>
 <footer class="public-footer">
-    <p>학교 프로젝트 · Health Overview</p>
+    <p>학교 프로젝트 · AI헬스 트레이너</p>
     <p>문의 및 개인정보 삭제 요청: <a href="mailto:hyechan8061@gmail.com">hyechan8061@gmail.com</a></p>
     <p><a href="{% url 'privacy_policy' %}">개인정보처리방침</a> · <a href="{% url 'service_intro' %}">서비스 소개</a></p>
 </footer>

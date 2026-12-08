@@ -1,11 +1,11 @@
 {% extends 'main/public_base.html' %}
 {% load static %}
-{% block title %}앱 설치 · Health Overview{% endblock %}
+{% block title %}앱 설치 · AI헬스 트레이너{% endblock %}
 {% block content %}
 <section class="public-hero">
-    <img class="pwa-install-icon" src="{% static 'main/pwa/icon-192.png' %}" alt="Health Overview 앱 아이콘" width="72" height="72">
+    <img class="pwa-install-icon" src="{% static 'main/pwa/ai-icon-192.png' %}" alt="AI헬스 트레이너 앱 아이콘" width="72" height="72">
     <h1>홈 화면에서 바로 시작하세요</h1>
-    <p>Health Overview를 설치하면 홈 화면 아이콘으로 기록과 주간 계획을 열 수 있습니다.</p>
+    <p>AI헬스 트레이너를 설치하면 홈 화면 아이콘으로 기록과 주간 계획을 열 수 있습니다.</p>
     <p class="pwa-install-status" data-pwa-status role="status">설치 버튼이 보이지 않으면 아래 브라우저별 방법으로 홈 화면에 추가해 주세요.</p>
     <div class="public-actions">
         <button type="button" class="public-button primary" data-pwa-install hidden>앱 설치</button>
@@ -13,7 +13,7 @@
     </div>
 </section>
 <div class="public-grid">
-    <section class="public-card"><h2>Android</h2><ol class="pwa-install-steps"><li>Chrome 또는 삼성 인터넷에서 이 사이트를 여세요.</li><li>브라우저 메뉴에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 선택하세요.</li><li>추가된 Health Overview 아이콘을 누르세요.</li></ol></section>
+    <section class="public-card"><h2>Android</h2><ol class="pwa-install-steps"><li>Chrome 또는 삼성 인터넷에서 이 사이트를 여세요.</li><li>브라우저 메뉴에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 선택하세요.</li><li>추가된 AI헬스 트레이너 아이콘을 누르세요.</li></ol></section>
     <section class="public-card"><h2>iPhone · iPad</h2><ol class="pwa-install-steps"><li>Safari에서 이 사이트를 여세요.</li><li>공유 버튼을 누른 뒤 ‘홈 화면에 추가’를 선택하세요.</li><li>‘웹 앱으로 열기’ 옵션이 보이면 켜고 추가하세요.</li></ol></section>
     <section class="public-card"><h2>PC</h2><ol class="pwa-install-steps"><li>Chrome 또는 Edge에서 이 사이트를 여세요.</li><li>주소창의 설치 아이콘이나 브라우저 메뉴의 앱 설치를 선택하세요.</li><li>설치한 앱에서 기존 계정으로 로그인하세요.</li></ol></section>
 </div>

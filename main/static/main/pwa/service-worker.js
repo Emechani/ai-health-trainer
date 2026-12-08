@@ -1,6 +1,6 @@
 /* 개인 기록·API 응답·사진은 캐시하지 않고 공개 오프라인 안내만 저장합니다. */
 const CACHE_PREFIX = 'health-overview-pwa-';
-const OFFLINE_CACHE = `${CACHE_PREFIX}v1`;
+const OFFLINE_CACHE = `${CACHE_PREFIX}v2`;
 const OFFLINE_URL = '/offline/';
 
 self.addEventListener('install', event => {

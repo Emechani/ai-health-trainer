@@ -12,8 +12,8 @@ from django.views.decorators.http import require_safe
 def manifest(request):
     response = JsonResponse({
         'id': reverse('home'),
-        'name': 'Health Overview',
-        'short_name': 'Health Overview',
+        'name': 'AI헬스 트레이너',
+        'short_name': 'AI헬스 트레이너',
         'description': '식사·운동·체중 기록과 나의 주간 실천 계획',
         'lang': 'ko',
         'start_url': reverse('home'),
@@ -23,13 +23,13 @@ def manifest(request):
         'theme_color': '#192b41',
         'prefer_related_applications': False,
         'icons': [
-            {'src': static(f'main/pwa/icon-{size}.png'), 'sizes': f'{size}x{size}',
+            {'src': static(f'main/pwa/ai-icon-{size}.png'), 'sizes': f'{size}x{size}',
              'type': 'image/png', 'purpose': 'any'}
             for size in (192, 512)
-        ] + [{'src': static('main/pwa/icon-maskable-512.png'), 'sizes': '512x512',
+        ] + [{'src': static('main/pwa/ai-icon-maskable-512.png'), 'sizes': '512x512',
               'type': 'image/png', 'purpose': 'maskable'}],
     }, content_type='application/manifest+json')
-    response['Cache-Control'] = 'public, max-age=3600'
+    response['Cache-Control'] = 'no-cache'
     return response
 
 

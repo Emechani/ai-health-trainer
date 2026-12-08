@@ -5,7 +5,7 @@
 - `/manifest.webmanifest`: 앱 이름, 시작 주소, 독립 실행 모드와 아이콘
 - `/service-worker.js`: 루트 범위 서비스 워커, 변경 확인을 위한 no-cache 헤더
 - `/offline/`: 개인 데이터가 없는 공개 연결 끊김 안내
-- 아이콘: 기존 HO 워드마크 기반 PNG 192/512, maskable 512, Apple 180
+- 아이콘: AI 워드마크 기반 PNG 192/512, maskable 512, Apple 180
 
 서비스 워커는 오프라인 안내 한 페이지만 저장합니다. 개인 HTML, API 응답, 사진, OAuth 토큰을 캐시하지 않습니다. POST·API·Google 인증 경로·관리 화면은 서비스 워커에서 처리하지 않습니다. HTTP 오류 응답을 오프라인 화면으로 숨기지 않습니다. 이전 캐시 삭제는 이 앱 전용 접두사로 제한합니다.
 

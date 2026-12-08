@@ -39,7 +39,7 @@
     window.addEventListener('appinstalled', () => {
         pendingInstall = null;
         refresh();
-        message('설치가 완료되었습니다. 홈 화면 또는 앱 목록에서 Health Overview를 열어 주세요.');
+        message('설치가 완료되었습니다. 홈 화면 또는 앱 목록에서 AI헬스 트레이너를 열어 주세요.');
     });
     standalone.addEventListener('change', refresh);
     refresh();
