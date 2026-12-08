@@ -15,7 +15,8 @@ class AIClientSafetyTests(SimpleTestCase):
         cache.clear()
         self.addCleanup(cache.clear)
         env = patch.dict('os.environ', {'GEMINI_API_KEY': 'test-only', 'AI_TRANSIENT_RETRIES': '0',
-            'AI_TIMEOUT_SECONDS': '25', 'AI_CHAT_MODEL': '', 'WEEKLY_GOAL_MODEL': '', 'GEMINI_MODEL': ''})
+            'AI_TIMEOUT_SECONDS': '18', 'AI_TOTAL_TIMEOUT_SECONDS': '40', 'GEMINI_FALLBACK_MODELS': '',
+            'AI_CHAT_MODEL': '', 'WEEKLY_GOAL_MODEL': '', 'GEMINI_MODEL': ''})
         env.start()
         self.addCleanup(env.stop)
         self.sdk = Mock()
@@ -27,7 +28,7 @@ class AIClientSafetyTests(SimpleTestCase):
         self.assertEqual(model_for('chat'), 'gemini-3.6-flash')
         generate(self.user, 'chat', '질문', self.sdk)
         self.assertEqual(self.sdk.GenerativeModel.return_value.generate_content.call_args.kwargs[
-            'request_options'], {'timeout': 25, 'retry': None})
+            'request_options'], {'timeout': 18, 'retry': None})
 
     def test_concurrent_user_feature_is_blocked(self):
         cache.add('ai:lock:1:chat', 'other-request', timeout=120)
@@ -67,3 +68,32 @@ class AIClientSafetyTests(SimpleTestCase):
         self.assertIsNone(cache.get('ai:lock:1:feedback'))
         self.sdk.GenerativeModel.return_value.generate_content.return_value.text = '성공'
         self.assertEqual(generate(self.user, 'feedback', '요약', self.sdk, cache_seconds=60).text, '성공')
+
+    def test_overload_switches_model_and_skips_its_cooldown(self):
+        primary, backup = Mock(), Mock()
+        primary.generate_content.side_effect = ServiceUnavailable('secret-error')
+        backup.generate_content.return_value.text = '예비 응답'
+        self.sdk.GenerativeModel.side_effect = lambda name: primary if name == 'gemini-3.6-flash' else backup
+        with patch.dict('os.environ', {'GEMINI_FALLBACK_MODELS': 'backup'}):
+            self.assertEqual(generate(self.user, 'chat', '질문', self.sdk).text, '예비 응답')
+            self.assertEqual(generate(self.user, 'chat', '질문2', self.sdk).text, '예비 응답')
+        self.assertEqual(primary.generate_content.call_count, 1)
+        self.assertEqual(backup.generate_content.call_count, 2)
+        self.assertIsNone(cache.get('ai:lock:1:chat'))
+
+    def test_rate_limit_does_not_switch_model(self):
+        self.sdk.GenerativeModel.return_value.generate_content.side_effect = ResourceExhausted('secret-error')
+        with patch.dict('os.environ', {'GEMINI_FALLBACK_MODELS': 'backup'}):
+            with self.assertRaises(AIError) as caught:
+                generate(self.user, 'chat', '질문', self.sdk)
+        self.assertEqual(caught.exception.code, 'rate_limit')
+        self.assertEqual(self.sdk.GenerativeModel.call_count, 1)
+
+    def test_fallback_uses_remaining_total_time_and_json_mode(self):
+        self.sdk.GenerativeModel.return_value.generate_content.side_effect = [ServiceUnavailable('busy'), SimpleNamespace(text='{}')]
+        with patch.dict('os.environ', {'GEMINI_FALLBACK_MODELS': 'backup', 'AI_TOTAL_TIMEOUT_SECONDS': '20'}), \
+                patch('ai_engine.client.time.monotonic', side_effect=[0, 0, 16, 17]):
+            generate(self.user, 'chat', '질문', self.sdk, json_mode=True)
+        options = self.sdk.GenerativeModel.return_value.generate_content.call_args.kwargs
+        self.assertEqual(options['request_options']['timeout'], 3)
+        self.assertEqual(options['generation_config']['response_mime_type'], 'application/json')
